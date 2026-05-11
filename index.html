@@ -1,0 +1,2455 @@
+<!DOCTYPE html>
+
+<html lang="tr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
+<title>Adli Yargı Çevresi Sorgu Aracı</title>
+<style>
+    :root {
+      --acm-color: #16a34a;
+      --acm-bg: #dcfce7;
+      --acm-border: #22c55e;
+      --mulhakat-color: #2563eb;
+      --mulhakat-bg: #dbeafe;
+      --mulhakat-border: #3b82f6;
+      --bagli-color: #d97706;
+      --bagli-bg: #fef3c7;
+      --bagli-border: #f59e0b;
+      --primary: #334155;
+      --primary-dark: #0f172a;
+      --primary-light: #475569;
+      --secondary: #64748b;
+      --gold: #38bdf8;
+      --gold-light: #7dd3fc;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(160deg, #0f172a 0%, #1e293b 48%, #334155 100%);
+      min-height: 100vh;
+      padding: 0;
+      position: relative;
+    }
+    
+    /* Dekoratif arka plan deseni */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-image: 
+        radial-gradient(circle at 20% 50%, rgba(255,255,255,0.03) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(255,255,255,0.03) 0%, transparent 40%),
+        radial-gradient(circle at 40% 80%, rgba(255,255,255,0.02) 0%, transparent 40%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container { 
+      max-width: 950px; 
+      margin: 0 auto; 
+      padding: 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Kurumsal Üst Banner */
+    .top-banner {
+      background: linear-gradient(135deg, #6b102a 0%, #4a0d1c 100%);
+      padding: 8px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-bottom: 1px solid rgba(201, 162, 39, 0.3);
+    }
+    .top-banner-text {
+      color: rgba(255,255,255,0.85);
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+    }
+    .top-banner-badge {
+      background: linear-gradient(135deg, #c9a227, #d4af37);
+      color: #4a0d1c;
+      padding: 2px 10px;
+      border-radius: 10px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .header {
+      text-align: center;
+      padding: 30px 20px 25px;
+      color: white;
+      position: relative;
+    }
+    
+    .header-logo-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      margin-bottom: 16px;
+    }
+    
+    .header-logo {
+      width: 75px;
+      height: 75px;
+      border-radius: 50%;
+      background: white;
+      padding: 4px;
+      box-shadow: 
+        0 4px 20px rgba(0,0,0,0.3),
+        0 0 0 3px rgba(201, 162, 39, 0.5);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .header-logo:hover {
+      transform: scale(1.05);
+      box-shadow: 
+        0 6px 25px rgba(0,0,0,0.4),
+        0 0 0 4px rgba(201, 162, 39, 0.7);
+    }
+    .header-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 50%;
+    }
+    
+    .header-text {
+      text-align: left;
+    }
+    
+    .header-ministry {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: rgba(255,255,255,0.8);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    
+    .header h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+      letter-spacing: 0.3px;
+    }
+    
+    .header-subtitle {
+      font-size: 0.9rem;
+      color: rgba(255,255,255,0.75);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .header-subtitle::before {
+      content: '';
+      width: 20px;
+      height: 2px;
+      background: linear-gradient(90deg, #c9a227, transparent);
+    }
+    
+    .header-divider {
+      width: 120px;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, #c9a227, transparent);
+      margin: 20px auto 0;
+      border-radius: 2px;
+    }
+
+    .main-card {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 
+        0 25px 80px rgba(0,0,0,0.4),
+        0 0 0 1px rgba(255,255,255,0.1);
+      overflow: hidden;
+      position: relative;
+    }
+    .main-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #334155, #38bdf8, #334155);
+    }
+
+    .search-section {
+      padding: 30px;
+      background: linear-gradient(135deg, #fefefe 0%, #f8f9fa 100%);
+      border-bottom: 1px solid #e2e8f0;
+      position: relative;
+    }
+    .search-section::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #e2e8f0, transparent);
+    }
+
+    .search-container {
+      position: relative;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 18px 48px 18px 54px;
+      font-size: 1.1rem;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      outline: none;
+      transition: all 0.2s ease;
+      background: white;
+    }
+    .search-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(30, 58, 95, 0.10);
+    }
+    .search-icon {
+      position: absolute;
+      left: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1.3rem;
+      color: var(--secondary);
+      user-select: none;
+    }
+    .clear-btn {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      font-size: 1.1rem;
+      padding: 8px 10px;
+      cursor: pointer;
+      color: #94a3b8;
+      display: none;
+      border-radius: 10px;
+    }
+    .clear-btn:hover { background: #f1f5f9; color: #334155; }
+    .search-help {
+      max-width: 600px;
+      margin: 10px auto 0;
+      font-size: 0.85rem;
+      color: #64748b;
+      text-align: center;
+    }
+
+    .autocomplete-list {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      margin-top: 8px;
+      max-height: 320px;
+      overflow-y: auto;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+      z-index: 1000;
+      display: none;
+    }
+    .autocomplete-item {
+      padding: 14px 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid #f1f5f9;
+      transition: background 0.15s;
+    }
+    .autocomplete-item:last-child { border-bottom: none; }
+    .autocomplete-item:hover { background: #f8fafc; }
+    .autocomplete-item.active { background: #f1f5f9; }
+
+    .autocomplete-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .autocomplete-title {
+      font-weight: 650;
+      color: var(--primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .autocomplete-sub {
+      font-size: 0.82rem;
+      color: var(--secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .autocomplete-badge {
+      margin-left: auto;
+      font-size: 0.7rem;
+      padding: 3px 8px;
+      border-radius: 20px;
+      font-weight: 700;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+    .badge-acm { background: var(--acm-bg); color: var(--acm-color); }
+    .badge-mulhakat { background: var(--mulhakat-bg); color: var(--mulhakat-color); }
+    .badge-bagli { background: var(--bagli-bg); color: var(--bagli-color); }
+
+    .result-section {
+      padding: 30px;
+      min-height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .result-placeholder {
+      text-align: center;
+      color: var(--secondary);
+    }
+    .result-placeholder-icon {
+      font-size: 3rem;
+      margin-bottom: 15px;
+      opacity: 0.5;
+    }
+    .result-placeholder p { font-size: 1rem; }
+
+    .result-card {
+      width: 100%;
+      display: none;
+    }
+    .result-card.show {
+      display: block;
+      animation: fadeIn 0.35s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-header {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 20px;
+      padding-bottom: 20px;
+      border-bottom: 2px dashed #e2e8f0;
+    }
+    .result-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      user-select: none;
+    }
+    .result-icon.acm { background: var(--acm-bg); color: var(--acm-color); }
+    .result-icon.mulhakat { background: var(--mulhakat-bg); color: var(--mulhakat-color); }
+    .result-icon.bagli { background: var(--bagli-bg); color: var(--bagli-color); }
+
+    .result-title h2 {
+      font-size: 1.5rem;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+    .result-type {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 650;
+    }
+    .result-type.acm {
+      background: var(--acm-bg);
+      color: var(--acm-color);
+      border: 1px solid var(--acm-border);
+    }
+    .result-type.mulhakat {
+      background: var(--mulhakat-bg);
+      color: var(--mulhakat-color);
+      border: 1px solid var(--mulhakat-border);
+    }
+    .result-type.bagli {
+      background: var(--bagli-bg);
+      color: var(--bagli-color);
+      border: 1px solid var(--bagli-border);
+    }
+
+    .result-details {
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .detail-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 15px;
+      padding: 12px 0;
+    }
+    .detail-row:not(:last-child) {
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .detail-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+      user-select: none;
+    }
+    .detail-icon.location { background: #ede9fe; color: #7c3aed; }
+    .detail-icon.info { background: #e0f2fe; color: #0284c7; }
+    .detail-icon.link { background: #fce7f3; color: #db2777; }
+    .detail-icon.personel { background: #dcfce7; color: #16a34a; }
+
+    /* Personel Bilgi Kartı Stilleri */
+    .personel-row {
+      background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+      border-radius: 12px;
+      margin: 8px 0;
+      border: 1px solid #bbf7d0;
+    }
+    .personel-info {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .personel-info-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.95rem;
+      color: #374151;
+    }
+    .personel-label {
+      font-weight: 600;
+      color: #166534;
+      min-width: 85px;
+    }
+    .personel-info-item span:last-child {
+      color: #1f2937;
+    }
+
+    .detail-content h4 {
+      font-size: 0.85rem;
+      color: var(--secondary);
+      margin-bottom: 4px;
+      font-weight: 500;
+    }
+    .detail-content p {
+      font-size: 1rem;
+      color: var(--primary);
+      font-weight: 650;
+      line-height: 1.4;
+    }
+
+    .linked-list {
+      font-size: 0.95rem;
+      color: var(--primary);
+      font-weight: 600;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+    .linked-meta {
+      font-size: 0.82rem;
+      color: var(--secondary);
+      margin-top: 6px;
+      font-weight: 500;
+    }
+
+    .stats-section {
+      padding: 20px 30px;
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 15px;
+    }
+    .stat-item {
+      text-align: center;
+      padding: 15px;
+      background: white;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+    }
+    .stat-number {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 5px;
+    }
+    .stat-number.acm { color: var(--acm-color); }
+    .stat-number.mulhakat { color: var(--mulhakat-color); }
+    .stat-number.bagli { color: var(--bagli-color); }
+    .stat-number.total { color: var(--primary); }
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--secondary);
+      font-weight: 500;
+    }
+
+    .legend {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      padding: 15px;
+      background: white;
+      flex-wrap: wrap;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--secondary);
+    }
+    .legend-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+    .legend-dot.acm { background: var(--acm-color); }
+    .legend-dot.mulhakat { background: var(--mulhakat-color); }
+    .legend-dot.bagli { background: var(--bagli-color); }
+
+    .footer {
+      text-align: center;
+      margin-top: 20px;
+      color: rgba(255,255,255,0.7);
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 680px) {
+      .header h1 { font-size: 1.4rem; }
+      .search-section, .result-section { padding: 20px; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .result-header { flex-direction: column; text-align: center; }
+    }
+    @media (max-width: 420px) {
+      .stats-grid { grid-template-columns: 1fr; }
+    }
+  
+    /* --- BAM Sekmesi (ek) --- */
+
+    /* --- BAM Not açılır penceresi --- */
+    .bam-note-details {
+      display: inline-block;
+      margin-left: 8px;
+    }
+    .bam-note-details summary {
+      list-style: none;
+      cursor: pointer;
+      user-select: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 0.78rem;
+      transition: all 0.15s ease;
+    }
+    .bam-note-details summary::-webkit-details-marker { display: none; }
+    .bam-note-details summary:hover { background: #f1f5f9; }
+    .bam-note-details[open] summary {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+    .bam-note-box {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      background: white;
+      color: var(--secondary);
+      font-size: 0.88rem;
+      line-height: 1.35;
+      max-width: 520px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.10);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      padding: 14px 20px;
+      background: linear-gradient(180deg, #fafafa 0%, #f5f5f5 100%);
+      border-bottom: 1px solid #e2e8f0;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      border: 2px solid #e2e8f0;
+      background: white;
+      color: #4a5568;
+      padding: 10px 18px;
+      border-radius: 25px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      user-select: none;
+      font-size: 0.9rem;
+    }
+    .tab-btn:hover { 
+      background: #f8f9fa; 
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: white;
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(51, 65, 85, 0.28);
+    }
+
+    .tab-content { display: none; }
+    .tab-content.show { display: block; }
+
+    .bam-wrap {
+      padding: 22px 30px 28px;
+      background: white;
+    }
+    .bam-top {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .bam-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 1.15rem;
+    }
+    .bam-sub {
+      color: var(--secondary);
+      font-size: 0.92rem;
+      line-height: 1.4;
+    }
+    .bam-tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 6px;
+    }
+    .bam-search {
+      flex: 1;
+      min-width: 220px;
+      padding: 12px 14px;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      outline: none;
+      font-size: 1rem;
+      transition: all 0.2s ease;
+    }
+    .bam-search:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(30, 58, 95, 0.10);
+    }
+    .bam-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      background: #f8fafc;
+      color: var(--secondary);
+      font-weight: 650;
+      font-size: 0.9rem;
+      white-space: nowrap;
+    }
+    .bam-table-wrap {
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+    }
+    table.bam-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      font-size: 0.95rem;
+    }
+    .bam-table thead th {
+      position: sticky;
+      top: 0;
+      background: #f8fafc;
+      color: var(--primary);
+      text-align: left;
+      padding: 12px 14px;
+      font-weight: 800;
+      border-bottom: 1px solid #e2e8f0;
+      z-index: 2;
+    }
+    .bam-table tbody td {
+      padding: 12px 14px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: top;
+    }
+    .bam-table tbody tr:hover { background: #f8fafc; }
+    .bam-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.78rem;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      color: var(--primary);
+      white-space: nowrap;
+    }
+    .bam-badge.center {
+      background: #eef2ff;
+      border-color: #c7d2fe;
+      color: #3730a3;
+    }
+    .bam-note {
+      margin-top: 12px;
+      color: var(--secondary);
+      font-size: 0.85rem;
+      line-height: 1.4;
+    }
+
+    @media (max-width: 680px) {
+      .bam-wrap { padding: 18px 20px 22px; }
+      .tabs { padding: 12px 12px; }
+    }
+
+  
+    /* --- iOS input fix --- */
+    input[type="text"], input[type="search"] { -webkit-appearance: none; }
+    
+  
+    /* --- Mobil Uyum & iPhone Safe Area (ek) --- */
+    html { -webkit-text-size-adjust: 100%; }
+    body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+
+    .container { padding-left: 12px; padding-right: 12px; }
+    @media (max-width: 680px) {
+      .main-card { border-radius: 14px; }
+      .search-container { max-width: 100%; }
+      .autocomplete-list { max-height: 260px; }
+      .clear-btn { width: 40px; height: 40px; }
+      .search-input { font-size: 16px; } /* iOS zoom engeli */
+    }
+    @media (max-width: 420px) {
+      .search-section, .result-section { padding: 16px; }
+      .search-help { font-size: 0.85rem; }
+    }
+
+
+    /* --- Stat kutuları tıklanabilir + Liste Penceresi --- */
+    .stat-item.stat-click { cursor: pointer; user-select: none; transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease; }
+    .stat-item.stat-click:hover { transform: translateY(-1px); box-shadow: 0 10px 22px rgba(0,0,0,0.12); background: #ffffff; }
+    .stat-item.stat-click:active { transform: translateY(0px); box-shadow: 0 6px 16px rgba(0,0,0,0.10); }
+    .stat-item.stat-click:focus { outline: 3px solid rgba(30, 58, 95, 0.25); outline-offset: 2px; }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 5000;
+    }
+    .modal {
+      width: 100%;
+      max-width: 720px;
+      max-height: 85vh;
+      background: #ffffff;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.35);
+      display: flex;
+      flex-direction: column;
+    }
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 16px 10px;
+      background: linear-gradient(to right, #f8fafc, #f1f5f9);
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .modal-title h3 {
+      font-size: 1.05rem;
+      color: var(--primary);
+      font-weight: 750;
+      margin-bottom: 4px;
+    }
+    .modal-title p {
+      font-size: 0.85rem;
+      color: var(--secondary);
+      line-height: 1.35;
+    }
+    .modal-close {
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 1.2rem;
+      color: #334155;
+      flex-shrink: 0;
+    }
+    .modal-close:hover { background: #f1f5f9; }
+    .modal-body {
+      padding: 12px 16px 16px;
+      overflow: auto;
+    }
+    .modal-list { display: flex; flex-direction: column; gap: 8px; }
+    .modal-item {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 10px 12px;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      background: #ffffff;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+    .modal-item:hover { background: #f8fafc; }
+    .modal-item .no {
+      min-width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      background: #f1f5f9;
+      color: #334155;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+      user-select: none;
+    }
+    .modal-item .txt { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .modal-item .name {
+      font-weight: 750;
+      color: var(--primary);
+      font-size: 0.98rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .modal-item .sub {
+      font-size: 0.82rem;
+      color: var(--secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .detail-icon.phone { background: #dcfce7; color: #16a34a; }
+
+    .personel-block {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: #ffffff;
+      border: 1px dashed #cbd5e1;
+      border-radius: 12px;
+    }
+    .personel-line {
+      display: flex;
+      gap: 10px;
+      align-items: baseline;
+      padding: 4px 0;
+      font-size: 0.95rem;
+    }
+    .personel-line b {
+      color: var(--secondary);
+      font-weight: 650;
+      min-width: 92px;
+    }
+    .personel-line .placeholder {
+      color: #94a3b8;
+      font-weight: 750;
+      letter-spacing: 0.4px;
+    }
+
+  
+    /* BAM modal grupları */
+    .stat-sub {
+      margin-top: 4px;
+      font-size: 12px;
+      opacity: .85;
+    }
+    .bam-group {
+      padding: 10px 8px;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    }
+    .bam-group:last-child { border-bottom: none; }
+    .bam-group-title {
+      font-weight: 700;
+      margin-bottom: 6px;
+      line-height: 1.25;
+    }
+    .bam-group-list {
+      line-height: 1.45;
+      opacity: .92;
+    }
+
+    /* --- Footer Stilleri --- */
+    .footer {
+      margin-top: 30px;
+      padding: 25px 20px;
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.94) 0%, rgba(30, 41, 59, 0.98) 100%);
+      border-radius: 16px;
+      text-align: center;
+      border: 1px solid rgba(201, 162, 39, 0.2);
+      box-shadow: 0 -5px 30px rgba(0,0,0,0.2);
+    }
+    .footer-logo {
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      background: white;
+      padding: 3px;
+      margin: 0 auto 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    }
+    .footer-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 50%;
+    }
+    .footer-title {
+      color: white;
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .footer-subtitle {
+      color: rgba(255,255,255,0.7);
+      font-size: 0.8rem;
+      margin-bottom: 12px;
+    }
+    .footer-divider {
+      width: 80px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #c9a227, transparent);
+      margin: 0 auto 12px;
+    }
+    .footer-info {
+      color: rgba(255,255,255,0.6);
+      font-size: 0.75rem;
+      line-height: 1.6;
+    }
+    .footer-info span {
+      color: #d4af37;
+    }
+    .footer-badge {
+      display: inline-block;
+      background: rgba(201, 162, 39, 0.2);
+      border: 1px solid rgba(201, 162, 39, 0.3);
+      color: #d4af37;
+      padding: 4px 12px;
+      border-radius: 15px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      margin-top: 10px;
+      letter-spacing: 0.5px;
+    }
+
+
+    /* --- Public / bağımsız görünüm düzenlemeleri --- */
+    .header-kicker {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.16);
+      color: rgba(255,255,255,0.88);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      margin-bottom: 14px;
+    }
+    .header .standalone {
+      justify-content: center;
+      margin-top: 4px;
+    }
+    .header .standalone::before { display: none; }
+    .header-chips {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    .header-chips span {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.10);
+      border: 1px solid rgba(255,255,255,0.14);
+      color: rgba(255,255,255,0.82);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+</style>
+</head>
+<body>
+<!-- Üst Banner -->
+
+<div class="container">
+<div class="header"><div class="header-kicker">Bağımsız açık kaynak çalışma</div><h1>Adli Yargı Çevresi Sorgu Aracı</h1><div class="header-subtitle standalone">İl, ilçe ve bağlılık ilişkilerini tek ekranda görüntüleyin.</div><div class="header-chips"><span>Açık veri</span><span>Tek HTML dosyası</span><span>Çevrimdışı çalışır</span></div><div class="header-divider"></div></div>
+<div class="main-card">
+<div aria-label="Sekmeler" class="tabs" role="tablist">
+<button aria-controls="tabAcmContent" aria-selected="true" class="tab-btn active" id="tabBtnAcm" role="tab" type="button">Adli Yargı Rehberi</button>
+<button aria-controls="tabBamContent" aria-selected="false" class="tab-btn" id="tabBtnBam" role="tab" type="button">BAM Yargı Çevresi</button>
+<button aria-controls="tabBimContent" aria-selected="false" class="tab-btn" id="tabBtnBim" role="tab" type="button">BİM Yargı Çevresi</button>
+</div>
+<div class="tab-content show" id="tabAcmContent">
+<div class="search-section">
+<div class="search-container">
+<span class="search-icon">🔍</span>
+<input aria-label="Mahal sorgulama" autocomplete="off" class="search-input" id="searchInput" placeholder="Mahal adı yazın…" type="text"/>
+<button aria-label="Temizle" class="clear-btn" id="clearBtn" style="display: block;">✕</button>
+<div aria-label="Öneriler" class="autocomplete-list" id="autocompleteList" role="listbox" style="display: none;"></div>
+</div>
+<div class="search-help">
+          (Veritabanına ait bilgiler, HSK'nın erişime açık "Adli Yargı Rehber" başlıklı (121220251008adli-rehberpdf.pdf) dokümanından alınmıştır.
+        </div>
+</div>
+<div class="result-section">
+<div class="result-placeholder" id="placeholder" style="display: none;">
+<div class="result-placeholder-icon">📍</div>
+<p>Sorgulamak istediğiniz mahalli yukarıdaki ilgili alana yazın</p>
+</div>
+<div class="result-card" id="resultCard">
+<div class="result-header">
+<div class="result-icon bagli" id="resultIcon">📌</div>
+<div class="result-title">
+<h2 id="resultMahal"></h2>
+<span class="result-type bagli" id="resultType">ACM Bağlı</span>
+</div>
+</div>
+<div class="result-details">
+<div class="detail-row">
+<div class="detail-icon location">📍</div>
+<div class="detail-content">
+<h4>Bağlı Olduğu ACM</h4>
+<p id="resultAcm"></p>
+</div>
+</div>
+<div class="detail-row" id="adliyeRow" style="display:none;">
+<div class="detail-icon location">📌</div>
+<div class="detail-content">
+<h4>Bağlı Olduğu Adliye</h4>
+<p id="resultAdliye"></p>
+</div>
+</div>
+<div class="detail-row">
+<div class="detail-icon info">📋</div>
+<div class="detail-content">
+<h4>Durum Açıklaması</h4>
+<p id="resultDesc"></p>
+</div>
+</div>
+<div class="detail-row" id="sameAcmRow" style="display: none;">
+<div class="detail-icon link">🔗</div>
+<div class="detail-content">
+<h4>Aynı ACM'ye Bağlı Diğer Mahaller</h4>
+<div class="linked-list" id="resultLinked"></div>
+<div class="linked-meta" id="resultLinkedMeta"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="stats-section">
+<div class="stats-grid">
+<div aria-label="ACM (Merkez) listesi" class="stat-item stat-click" data-stat="ACM" role="button" tabindex="0">
+<div class="stat-number acm" id="statAcm">174</div>
+<div class="stat-label">ACM (Merkez)</div>
+</div>
+<div aria-label="Mülhakat listesi" class="stat-item stat-click" data-stat="Mulhakat" role="button" tabindex="0">
+<div class="stat-number mulhakat" id="statMulhakat">423</div>
+<div class="stat-label">Mülhakat</div>
+</div>
+<div aria-label="ACM Bağlı (Birleştirildi) listesi" class="stat-item stat-click" data-stat="Bagli" role="button" tabindex="0">
+<div class="stat-number bagli" id="statBagli">407</div>
+<div class="stat-label" id="statBagliLabel">ACM Bağlı (Birleştirildi)</div>
+</div>
+<div aria-label="Toplam Mahal listesi" class="stat-item stat-click" data-stat="TOTAL" role="button" tabindex="0">
+<div class="stat-number total" id="statTotal">1004</div>
+<div class="stat-label">Toplam Mahal</div>
+</div>
+</div>
+</div>
+<div class="legend">
+<div class="legend-item">
+<div class="legend-dot acm"></div>
+<span>ACM (Adli Yargı Çevresi Merkezi)</span>
+</div>
+<div class="legend-item">
+<div class="legend-dot mulhakat"></div>
+<span>Mülhakat (Bağlı Cumhuriyet Başsavcılığı)</span>
+</div>
+<div class="legend-item">
+<div class="legend-dot bagli"></div>
+<span>ACM Bağlı (Ayrı Teşkilatı Olmayan)</span>
+</div>
+</div>
+</div><!-- /#tabAcmContent -->
+<div aria-labelledby="tabBtnBam" class="tab-content" id="tabBamContent" role="tabpanel">
+<div class="search-section">
+<div class="search-container">
+<span class="search-icon">🔎</span>
+<input aria-label="İl sorgulama" autocomplete="off" class="search-input" id="bamSearchInput" placeholder="İl adı yazın…" type="text"/>
+<button aria-label="Temizle" class="clear-btn" id="bamClearBtn">✕</button>
+<div aria-label="Öneriler" class="autocomplete-list" id="bamAutocompleteList" role="listbox"></div>
+</div>
+<div class="search-help">
+            (Bu sekme 81 ilin bağlı olduğu <b>BAM merkezini</b> gösterir. Sadece aradığınız il bir <b>BAM merkezi</b> ise, altındaki bağlı iller ayrıca listelenir.)
+          </div>
+<div class="result-placeholder" id="bamPlaceholder">
+<div class="result-placeholder-icon">🗺️</div>
+<p>Sorgulamak istediğiniz ili yukarıdaki alana yazın.</p>
+</div>
+<div class="result-card" id="bamResultCard" style="display:none;">
+<div class="result-header">
+<div class="result-icon" id="bamResultIcon">🏛️</div>
+<div class="result-title">
+<h2 id="bamResultIl"></h2>
+<span class="result-type" id="bamResultType"></span>
+</div>
+</div>
+<div class="result-details">
+<div class="detail-row">
+<div class="detail-icon location">📌</div>
+<div class="detail-content">
+<h4>BAM Merkezi</h4>
+<p id="bamResultMerkez"></p>
+</div>
+</div>
+<div class="detail-row">
+<div class="detail-icon info">ℹ️</div>
+<div class="detail-content">
+<h4>Durum</h4>
+<p id="bamResultDesc"></p>
+</div>
+</div>
+<div class="detail-row" id="bamLinkedRow" style="display:none;">
+<div class="detail-icon link">🔗</div>
+<div class="detail-content">
+<h4>Bu BAM Merkezine Bağlı İller</h4>
+<div class="linked-list" id="bamResultLinked"></div>
+<div class="linked-meta" id="bamResultLinkedMeta"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="stats-section">
+<div class="stats-grid">
+<div aria-label="Toplam il ve BAM merkez grupları listesi" class="stat-item stat-click" data-stat="BAM_IL" role="button" tabindex="0">
+<div class="stat-number acm" id="bamStatIl">81</div>
+<div class="stat-label">Toplam İl</div>
+<div class="stat-sub">17 BAM grubu</div>
+</div>
+</div>
+</div>
+</div><!-- /#tabBamContent -->
+<div aria-labelledby="tabBtnBim" class="tab-content" id="tabBimContent" role="tabpanel">
+<div class="search-section">
+<div class="search-container">
+<span class="search-icon">🔎</span>
+<input aria-label="İl sorgulama" autocomplete="off" class="search-input" id="bimSearchInput" placeholder="İl adı yazın…" type="text"/>
+<button aria-label="Temizle" class="clear-btn" id="bimClearBtn">✕</button>
+<div aria-label="Öneriler" class="autocomplete-list" id="bimAutocompleteList" role="listbox"></div>
+</div>
+<div class="search-help">
+            (Bu sekme 81 ilin bağlı olduğu <b>BİM merkezini</b> gösterir. Sadece aradığınız il bir <b>BİM merkezi</b> ise, altındaki bağlı iller ayrıca listelenir.)
+          </div>
+<div class="result-placeholder" id="bimPlaceholder">
+<div class="result-placeholder-icon">🗺️</div>
+<p>Sorgulamak istediğiniz ili yukarıdaki alana yazın.</p>
+</div>
+<div class="result-card" id="bimResultCard" style="display:none;">
+<div class="result-header">
+<div class="result-icon" id="bimResultIcon">🏛️</div>
+<div class="result-title">
+<h2 id="bimResultIl"></h2>
+<span class="result-type" id="bimResultType"></span>
+</div>
+</div>
+<div class="result-details">
+<div class="detail-row">
+<div class="detail-icon location">📌</div>
+<div class="detail-content">
+<h4>BİM Merkezi</h4>
+<p id="bimResultMerkez"></p>
+</div>
+</div>
+<div class="detail-row">
+<div class="detail-icon info">ℹ️</div>
+<div class="detail-content">
+<h4>Durum</h4>
+<p id="bimResultDesc"></p>
+</div>
+</div>
+<div class="detail-row" id="bimLinkedRow" style="display:none;">
+<div class="detail-icon link">🔗</div>
+<div class="detail-content">
+<h4>Bu BİM Merkezine Bağlı İller</h4>
+<div class="linked-list" id="bimResultLinked"></div>
+<div class="linked-meta" id="bimResultLinkedMeta"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="stats-section">
+<div class="stats-grid">
+<div aria-label="Toplam il ve BİM merkez grupları listesi" class="stat-item stat-click" data-stat="BIM_IL" role="button" tabindex="0">
+<div class="stat-number acm" id="bimStatIl">81</div>
+<div class="stat-label">Toplam İl</div>
+<div class="stat-sub">12 BİM grubu</div>
+</div>
+</div>
+</div>
+</div><!-- /#tabBimContent -->
+</div>
+<!-- İstatistik Listesi Açılır Pencere -->
+<div aria-labelledby="statsModalTitle" aria-modal="true" class="modal-overlay" id="statsModalOverlay" role="dialog" style="display:none;">
+<div class="modal">
+<div class="modal-header">
+<div class="modal-title">
+<h3 id="statsModalTitle">Liste</h3>
+<p id="statsModalSub">—</p>
+</div>
+<button aria-label="Kapat" class="modal-close" id="statsModalClose" type="button">✕</button>
+</div>
+<div class="modal-body">
+<div class="modal-list" id="statsModalList"></div>
+</div>
+</div>
+</div>
+<div class="footer"><div class="footer-title">Adli Yargı Çevresi Sorgu Aracı</div><div class="footer-subtitle">Kamuya açık veriler temel alınarak hazırlanmış bağımsız bir araçtır.</div><div class="footer-divider"></div><div class="footer-info">Resmî kurumlarla bağlantısı yoktur; bilgi amaçlıdır.<br/>Ticari amaçla kullanılamaz; yeniden kullanımda atıf verilmesi zorunludur.<br/><span>fatihdx</span> · 2026 · CC BY-NC 4.0</div><div class="footer-badge">Kaynak kodu erişilebilir · Tek dosya · Offline</div></div>
+</div>
+<script>
+
+    // === POLYFILLS for older browsers ===
+    (function() {
+      // Element.closest polyfill
+      if (!Element.prototype.closest) {
+        Element.prototype.closest = function(s) {
+          var el = this;
+          do {
+            if (Element.prototype.matches.call(el, s)) return el;
+            el = el.parentElement || el.parentNode;
+          } while (el !== null && el.nodeType === 1);
+          return null;
+        };
+      }
+      // Element.matches polyfill
+      if (!Element.prototype.matches) {
+        Element.prototype.matches = 
+          Element.prototype.msMatchesSelector || 
+          Element.prototype.webkitMatchesSelector ||
+          function(s) {
+            var matches = (this.document || this.ownerDocument).querySelectorAll(s);
+            var i = matches.length;
+            while (--i >= 0 && matches.item(i) !== this) {}
+            return i > -1;
+          };
+      }
+      // Array.prototype.find polyfill
+      if (!Array.prototype.find) {
+        Array.prototype.find = function(predicate) {
+          if (this == null) throw new TypeError();
+          if (typeof predicate !== 'function') throw new TypeError();
+          var list = Object(this);
+          var length = list.length >>> 0;
+          for (var i = 0; i < length; i++) {
+            var value = list[i];
+            if (predicate.call(arguments[1], value, i, list)) return value;
+          }
+          return undefined;
+        };
+      }
+      // Array.prototype.includes polyfill
+      if (!Array.prototype.includes) {
+        Array.prototype.includes = function(search, start) {
+          return this.indexOf(search, start) !== -1;
+        };
+      }
+      // String.prototype.startsWith polyfill
+      if (!String.prototype.startsWith) {
+        String.prototype.startsWith = function(search, pos) {
+          return this.substr(!pos || pos < 0 ? 0 : +pos, search.length) === search;
+        };
+      }
+      // String.prototype.includes polyfill
+      if (!String.prototype.includes) {
+        String.prototype.includes = function(search, start) {
+          return this.indexOf(search, start) !== -1;
+        };
+      }
+    })();
+    // === END POLYFILLS ===
+
+    // Veri seti (Adli Yargı Rehberi PDF, 12.12.2025)
+        const mahaller = [{"mahal":"Adana","tur":"ACM","bagli_acm":"Adana"},{"mahal":"Karaisalı","tur":"Mulhakat","bagli_acm":"Adana"},{"mahal":"Karataş","tur":"Mulhakat","bagli_acm":"Adana"},{"mahal":"Çukurova","tur":"Bagli","bagli_acm":"Adana","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Sarıçam","tur":"Bagli","bagli_acm":"Adana","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Seyhan","tur":"Bagli","bagli_acm":"Adana","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Yüreğir","tur":"Bagli","bagli_acm":"Adana","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Adıyaman","tur":"ACM","bagli_acm":"Adıyaman"},{"mahal":"Besni","tur":"Mulhakat","bagli_acm":"Adıyaman"},{"mahal":"Gölbaşı (Adıyaman)","tur":"Mulhakat","bagli_acm":"Adıyaman"},{"mahal":"Çelikhan","tur":"Bagli","bagli_acm":"Adıyaman","alt_durum":"Birleştirildi"},{"mahal":"Samsat","tur":"Bagli","bagli_acm":"Adıyaman","alt_durum":"Birleştirildi"},{"mahal":"Tut","tur":"Bagli","bagli_acm":"Adıyaman","bagli_adliye":"Gölbaşı (Adıyaman)","alt_durum":"Birleştirildi"},{"mahal":"Afyonkarahisar","tur":"ACM","bagli_acm":"Afyonkarahisar"},{"mahal":"İscehisar","tur":"Mulhakat","bagli_acm":"Afyonkarahisar"},{"mahal":"Sandıklı","tur":"ACM","bagli_acm":"Sandıklı"},{"mahal":"Sinanpaşa","tur":"Mulhakat","bagli_acm":"Afyonkarahisar"},{"mahal":"Şuhut","tur":"Mulhakat","bagli_acm":"Afyonkarahisar"},{"mahal":"Bayat (Afyonkarahisar)","tur":"Bagli","bagli_acm":"Afyonkarahisar","bagli_adliye":"İscehisar","alt_durum":"Birleştirildi"},{"mahal":"Çobanlar","tur":"Bagli","bagli_acm":"Afyonkarahisar","alt_durum":"Birleştirildi"},{"mahal":"Hocalar","tur":"Bagli","bagli_acm":"Afyonkarahisar","bagli_adliye":"Sandıklı","alt_durum":"Birleştirildi"},{"mahal":"İhsaniye","tur":"Bagli","bagli_acm":"Afyonkarahisar","alt_durum":"Birleştirildi"},{"mahal":"Kızılören","tur":"Bagli","bagli_acm":"Afyonkarahisar","bagli_adliye":"Sandıklı","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Ağrı","tur":"ACM","bagli_acm":"Ağrı"},{"mahal":"Eleşkirt","tur":"Mulhakat","bagli_acm":"Ağrı"},{"mahal":"Taşlıçay","tur":"Mulhakat","bagli_acm":"Ağrı"},{"mahal":"Hamur","tur":"Bagli","bagli_acm":"Ağrı","alt_durum":"Birleştirildi"},{"mahal":"Akhisar","tur":"ACM","bagli_acm":"Akhisar"},{"mahal":"Gördes","tur":"Mulhakat","bagli_acm":"Akhisar"},{"mahal":"Gölmarmara","tur":"Bagli","bagli_acm":"Akhisar","alt_durum":"Birleştirildi"},{"mahal":"Aksaray","tur":"ACM","bagli_acm":"Aksaray"},{"mahal":"Eskil","tur":"Mulhakat","bagli_acm":"Aksaray"},{"mahal":"Ortaköy (Aksaray)","tur":"Mulhakat","bagli_acm":"Aksaray"},{"mahal":"Şereflikoçhisar","tur":"Mulhakat","bagli_acm":"Aksaray"},{"mahal":"Ağaçören","tur":"Bagli","bagli_acm":"Aksaray","bagli_adliye":"Ortaköy (Aksaray)","alt_durum":"Birleştirildi"},{"mahal":"Evren","tur":"Bagli","bagli_acm":"Aksaray","bagli_adliye":"Şereflikoçhisar","alt_durum":"Birleştirildi"},{"mahal":"Gülağaç","tur":"Bagli","bagli_acm":"Aksaray","alt_durum":"Birleştirildi"},{"mahal":"Güzelyurt","tur":"Bagli","bagli_acm":"Aksaray","alt_durum":"Birleştirildi"},{"mahal":"Sarıyahşi","tur":"Bagli","bagli_acm":"Aksaray","bagli_adliye":"Şereflikoçhisar","alt_durum":"Birleştirildi"},{"mahal":"Sultanhanı","tur":"Bagli","bagli_acm":"Aksaray","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Akşehir","tur":"ACM","bagli_acm":"Akşehir"},{"mahal":"Doğanhisar","tur":"Mulhakat","bagli_acm":"Konya","bagli_adliye":"Akşehir"},{"mahal":"Ilgın","tur":"Mulhakat","bagli_acm":"Akşehir"},{"mahal":"Yunak","tur":"Mulhakat","bagli_acm":"Akşehir"},{"mahal":"Çeltik","tur":"Bagli","bagli_acm":"Akşehir","bagli_adliye":"Yunak","alt_durum":"Birleştirildi"},{"mahal":"Tuzlukçu","tur":"Bagli","bagli_acm":"Akşehir","alt_durum":"Birleştirildi"},{"mahal":"Alanya","tur":"ACM","bagli_acm":"Alanya"},{"mahal":"Gazipaşa","tur":"Mulhakat","bagli_acm":"Alanya"},{"mahal":"Alaşehir","tur":"ACM","bagli_acm":"Alaşehir"},{"mahal":"Sarıgöl","tur":"Mulhakat","bagli_acm":"Alaşehir"},{"mahal":"Amasya","tur":"ACM","bagli_acm":"Amasya"},{"mahal":"Suluova","tur":"Mulhakat","bagli_acm":"Amasya"},{"mahal":"Taşova","tur":"Mulhakat","bagli_acm":"Amasya"},{"mahal":"Göynücek","tur":"Bagli","bagli_acm":"Amasya","alt_durum":"Birleştirildi"},{"mahal":"Anamur","tur":"ACM","bagli_acm":"Anamur"},{"mahal":"Aydıncık","tur":"Mulhakat","bagli_acm":"Anamur"},{"mahal":"Bozyazı","tur":"Bagli","bagli_acm":"Anamur","alt_durum":"Birleştirildi"},{"mahal":"Ankara","tur":"ACM","bagli_acm":"Ankara"},{"mahal":"Akyurt","tur":"Mulhakat","bagli_acm":"Ankara"},{"mahal":"Bala","tur":"Mulhakat","bagli_acm":"Ankara"},{"mahal":"Çubuk","tur":"Mulhakat","bagli_acm":"Ankara"},{"mahal":"Elmadağ","tur":"Mulhakat","bagli_acm":"Ankara"},{"mahal":"Gölbaşı (Ankara)","tur":"Mulhakat","bagli_acm":"Ankara"},{"mahal":"Haymana","tur":"Mulhakat","bagli_acm":"Ankara"},{"mahal":"Kalecik","tur":"Mulhakat","bagli_acm":"Ankara"},{"mahal":"Altındağ","tur":"Bagli","bagli_acm":"Ankara","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Çankaya","tur":"Bagli","bagli_acm":"Ankara","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Keçiören","tur":"Bagli","bagli_acm":"Ankara","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Mamak","tur":"Bagli","bagli_acm":"Ankara","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Pursaklar","tur":"Bagli","bagli_acm":"Ankara","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Yenimahalle","tur":"Bagli","bagli_acm":"Ankara","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Ankara Batı","tur":"ACM","bagli_acm":"Ankara Batı"},{"mahal":"Beypazarı","tur":"Mulhakat","bagli_acm":"Ankara Batı"},{"mahal":"Kahramankazan","tur":"Mulhakat","bagli_acm":"Ankara Batı"},{"mahal":"Kızılcahamam","tur":"Mulhakat","bagli_acm":"Ankara Batı"},{"mahal":"Nallıhan","tur":"Mulhakat","bagli_acm":"Ankara Batı"},{"mahal":"Ayaş","tur":"Bagli","bagli_acm":"Ankara Batı","alt_durum":"Birleştirildi"},{"mahal":"Çamlıdere","tur":"Bagli","bagli_acm":"Ankara Batı","bagli_adliye":"Kızılcahamam","alt_durum":"Birleştirildi"},{"mahal":"Etimesgut","tur":"Bagli","bagli_acm":"Ankara Batı","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Güdül","tur":"Bagli","bagli_acm":"Ankara Batı","bagli_adliye":"Beypazarı","alt_durum":"Birleştirildi"},{"mahal":"Antalya","tur":"ACM","bagli_acm":"Antalya"},{"mahal":"Kemer","tur":"Mulhakat","bagli_acm":"Antalya"},{"mahal":"Korkuteli","tur":"Mulhakat","bagli_acm":"Antalya"},{"mahal":"Aksu (Antalya)","tur":"Bagli","bagli_acm":"Antalya","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Döşemealtı","tur":"Bagli","bagli_acm":"Antalya","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Kepez","tur":"Bagli","bagli_acm":"Antalya","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Konyaaltı","tur":"Bagli","bagli_acm":"Antalya","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Muratpaşa","tur":"Bagli","bagli_acm":"Antalya","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Ardahan","tur":"ACM","bagli_acm":"Ardahan"},{"mahal":"Göle","tur":"Mulhakat","bagli_acm":"Ardahan"},{"mahal":"Hanak","tur":"Mulhakat","bagli_acm":"Ardahan"},{"mahal":"Posof","tur":"Mulhakat","bagli_acm":"Ardahan"},{"mahal":"Çıldır","tur":"Bagli","bagli_acm":"Ardahan","alt_durum":"Birleştirildi"},{"mahal":"Damal","tur":"Bagli","bagli_acm":"Ardahan","bagli_adliye":"Hanak","alt_durum":"Birleştirildi"},{"mahal":"Artvin","tur":"ACM","bagli_acm":"Artvin"},{"mahal":"Arhavi","tur":"Mulhakat","bagli_acm":"Artvin"},{"mahal":"Borçka","tur":"Mulhakat","bagli_acm":"Artvin"},{"mahal":"Hopa","tur":"Mulhakat","bagli_acm":"Artvin"},{"mahal":"Şavşat","tur":"Mulhakat","bagli_acm":"Artvin"},{"mahal":"Yusufeli","tur":"Mulhakat","bagli_acm":"Artvin"},{"mahal":"Ardanuç","tur":"Bagli","bagli_acm":"Artvin","alt_durum":"Birleştirildi"},{"mahal":"Kemalpaşa (Artvin)","tur":"Bagli","bagli_acm":"Artvin","bagli_adliye":"Hopa","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Murgul","tur":"Bagli","bagli_acm":"Artvin","bagli_adliye":"Borçka","alt_durum":"Faal Değil"},{"mahal":"Aydın","tur":"ACM","bagli_acm":"Aydın"},{"mahal":"Çine","tur":"Mulhakat","bagli_acm":"Aydın"},{"mahal":"Germencik","tur":"Mulhakat","bagli_acm":"Aydın"},{"mahal":"Efeler","tur":"Bagli","bagli_acm":"Aydın","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"İncirliova","tur":"Bagli","bagli_acm":"Aydın","alt_durum":"Birleştirildi"},{"mahal":"Karpuzlu","tur":"Bagli","bagli_acm":"Aydın","bagli_adliye":"Çine","alt_durum":"Birleştirildi"},{"mahal":"Koçarlı","tur":"Bagli","bagli_acm":"Aydın","alt_durum":"Birleştirildi"},{"mahal":"Köşk","tur":"Bagli","bagli_acm":"Aydın","alt_durum":"Birleştirildi"},{"mahal":"Bafra","tur":"ACM","bagli_acm":"Bafra"},{"mahal":"Alaçam","tur":"Mulhakat","bagli_acm":"Bafra"},{"mahal":"Ondokuz Mayıs","tur":"Bagli","bagli_acm":"Bafra","alt_durum":"Birleştirildi"},{"mahal":"Yakakent","tur":"Bagli","bagli_acm":"Bafra","bagli_adliye":"Alaçam","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Bakırköy","tur":"ACM","bagli_acm":"Bakırköy"},{"mahal":"Bağcılar","tur":"Bagli","bagli_acm":"Bakırköy","alt_durum":"Birleştirildi"},{"mahal":"Bahçelievler","tur":"Bagli","bagli_acm":"Bakırköy","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Esenler","tur":"Bagli","bagli_acm":"Bakırköy","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Güngören","tur":"Bagli","bagli_acm":"Bakırköy","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Zeytinburnu","tur":"Bagli","bagli_acm":"Bakırköy","alt_durum":"Birleştirildi"},{"mahal":"Balıkesir","tur":"ACM","bagli_acm":"Balıkesir"},{"mahal":"Bigadiç","tur":"Mulhakat","bagli_acm":"Balıkesir"},{"mahal":"Dursunbey","tur":"Mulhakat","bagli_acm":"Balıkesir"},{"mahal":"İvrindi","tur":"Mulhakat","bagli_acm":"Balıkesir"},{"mahal":"Kepsut","tur":"Mulhakat","bagli_acm":"Balıkesir"},{"mahal":"Savaştepe","tur":"Mulhakat","bagli_acm":"Balıkesir"},{"mahal":"Sındırgı","tur":"Mulhakat","bagli_acm":"Balıkesir"},{"mahal":"Susurluk","tur":"Mulhakat","bagli_acm":"Balıkesir"},{"mahal":"Altıeylül","tur":"Bagli","bagli_acm":"Balıkesir","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Balya","tur":"Bagli","bagli_acm":"Balıkesir","bagli_adliye":"İvrindi","alt_durum":"Birleştirildi"},{"mahal":"Karesi","tur":"Bagli","bagli_acm":"Balıkesir","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Bandırma","tur":"ACM","bagli_acm":"Bandırma"},{"mahal":"Erdek","tur":"Mulhakat","bagli_acm":"Bandırma"},{"mahal":"Gönen","tur":"Mulhakat","bagli_acm":"Bandırma"},{"mahal":"Manyas","tur":"Mulhakat","bagli_acm":"Bandırma"},{"mahal":"Marmara","tur":"Mulhakat","bagli_acm":"Bandırma"},{"mahal":"Bartın","tur":"ACM","bagli_acm":"Bartın"},{"mahal":"Amasra","tur":"Mulhakat","bagli_acm":"Bartın"},{"mahal":"Ulus","tur":"Mulhakat","bagli_acm":"Bartın"},{"mahal":"Kurucaşile","tur":"Bagli","bagli_acm":"Bartın","bagli_adliye":"Amasra","alt_durum":"Birleştirildi"},{"mahal":"Batman","tur":"ACM","bagli_acm":"Batman"},{"mahal":"Kozluk","tur":"Mulhakat","bagli_acm":"Batman"},{"mahal":"Sason","tur":"Mulhakat","bagli_acm":"Batman"},{"mahal":"Beşiri","tur":"Bagli","bagli_acm":"Batman","alt_durum":"Birleştirildi"},{"mahal":"Hasankeyf","tur":"Bagli","bagli_acm":"Batman","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Bayburt","tur":"ACM","bagli_acm":"Bayburt"},{"mahal":"Aydıntepe","tur":"Bagli","bagli_acm":"Bayburt","alt_durum":"Birleştirildi"},{"mahal":"Demirözü","tur":"Bagli","bagli_acm":"Bayburt","alt_durum":"Birleştirildi"},{"mahal":"Bergama","tur":"ACM","bagli_acm":"Bergama"},{"mahal":"Dikili","tur":"Mulhakat","bagli_acm":"Bergama"},{"mahal":"Kınık","tur":"Mulhakat","bagli_acm":"Bergama"},{"mahal":"Beyşehir","tur":"ACM","bagli_acm":"Beyşehir"},{"mahal":"Derebucak","tur":"Bagli","bagli_acm":"Beyşehir","alt_durum":"Birleştirildi"},{"mahal":"Hüyük","tur":"Bagli","bagli_acm":"Beyşehir","alt_durum":"Birleştirildi"},{"mahal":"Biga","tur":"ACM","bagli_acm":"Biga"},{"mahal":"Çan","tur":"Mulhakat","bagli_acm":"Biga"},{"mahal":"Yenice (Çanakkale)","tur":"Mulhakat","bagli_acm":"Biga"},{"mahal":"Bilecik","tur":"ACM","bagli_acm":"Bilecik"},{"mahal":"Bozüyük","tur":"Mulhakat","bagli_acm":"Bilecik"},{"mahal":"Gölpazarı","tur":"Mulhakat","bagli_acm":"Bilecik"},{"mahal":"Osmaneli","tur":"Mulhakat","bagli_acm":"Bilecik"},{"mahal":"Söğüt","tur":"Mulhakat","bagli_acm":"Bilecik"},{"mahal":"İnhisar","tur":"Bagli","bagli_acm":"Bilecik","bagli_adliye":"Söğüt","alt_durum":"Birleştirildi"},{"mahal":"Pazaryeri","tur":"Bagli","bagli_acm":"Bilecik","bagli_adliye":"Bozüyük","alt_durum":"Birleştirildi"},{"mahal":"Yenipazar (Bilecik)","tur":"Bagli","bagli_acm":"Bilecik","bagli_adliye":"Gölpazarı","alt_durum":"Birleştirildi"},{"mahal":"Bingöl","tur":"ACM","bagli_acm":"Bingöl"},{"mahal":"Genç","tur":"Mulhakat","bagli_acm":"Bingöl"},{"mahal":"Karlıova","tur":"Mulhakat","bagli_acm":"Bingöl"},{"mahal":"Kiğı","tur":"Mulhakat","bagli_acm":"Bingöl"},{"mahal":"Solhan","tur":"Mulhakat","bagli_acm":"Bingöl"},{"mahal":"Adaklı","tur":"Bagli","bagli_acm":"Bingöl","bagli_adliye":"Kiğı","alt_durum":"Birleştirildi"},{"mahal":"Yedisu","tur":"Bagli","bagli_acm":"Bingöl","bagli_adliye":"Karlıova","alt_durum":"Birleştirildi"},{"mahal":"Birecik","tur":"ACM","bagli_acm":"Birecik"},{"mahal":"Halfeti","tur":"Mulhakat","bagli_acm":"Birecik"},{"mahal":"Bismil","tur":"ACM","bagli_acm":"Bismil"},{"mahal":"Bitlis","tur":"ACM","bagli_acm":"Bitlis"},{"mahal":"Güroymak","tur":"Mulhakat","bagli_acm":"Bitlis"},{"mahal":"Mutki","tur":"Mulhakat","bagli_acm":"Bitlis"},{"mahal":"Bodrum","tur":"ACM","bagli_acm":"Bodrum"},{"mahal":"Boğazlıyan","tur":"ACM","bagli_acm":"Boğazlıyan"},{"mahal":"Çayıralan","tur":"Mulhakat","bagli_acm":"Boğazlıyan"},{"mahal":"Sarıkaya","tur":"Mulhakat","bagli_acm":"Boğazlıyan"},{"mahal":"Çandır","tur":"Bagli","bagli_acm":"Boğazlıyan","bagli_adliye":"Çayıralan","alt_durum":"Birleştirildi"},{"mahal":"Yenifakılı","tur":"Bagli","bagli_acm":"Boğazlıyan","alt_durum":"Birleştirildi"},{"mahal":"Bolu","tur":"ACM","bagli_acm":"Bolu"},{"mahal":"Gerede","tur":"Mulhakat","bagli_acm":"Bolu"},{"mahal":"Göynük","tur":"Mulhakat","bagli_acm":"Bolu"},{"mahal":"Mengen","tur":"Mulhakat","bagli_acm":"Bolu"},{"mahal":"Mudurnu","tur":"Mulhakat","bagli_acm":"Bolu"},{"mahal":"Dörtdivan","tur":"Bagli","bagli_acm":"Bolu","bagli_adliye":"Gerede","alt_durum":"Birleştirildi"},{"mahal":"Kıbrıscık","tur":"Bagli","bagli_acm":"Bolu","alt_durum":"Birleştirildi"},{"mahal":"Seben","tur":"Bagli","bagli_acm":"Bolu","alt_durum":"Birleştirildi"},{"mahal":"Yeniçağa","tur":"Bagli","bagli_acm":"Bolu","bagli_adliye":"Gerede","alt_durum":"Birleştirildi"},{"mahal":"Bolvadin","tur":"ACM","bagli_acm":"Bolvadin"},{"mahal":"Çay","tur":"Mulhakat","bagli_acm":"Bolvadin"},{"mahal":"Emirdağ","tur":"Mulhakat","bagli_acm":"Bolvadin"},{"mahal":"Sultandağı","tur":"Bagli","bagli_acm":"Bolvadin","bagli_adliye":"Çay","alt_durum":"Birleştirildi"},{"mahal":"Boyabat","tur":"ACM","bagli_acm":"Boyabat"},{"mahal":"Durağan","tur":"Mulhakat","bagli_acm":"Boyabat"},{"mahal":"Saraydüzü","tur":"Bagli","bagli_acm":"Boyabat","alt_durum":"Birleştirildi"},{"mahal":"Burdur","tur":"ACM","bagli_acm":"Burdur"},{"mahal":"Bucak","tur":"Mulhakat","bagli_acm":"Burdur"},{"mahal":"Gölhisar","tur":"Mulhakat","bagli_acm":"Burdur"},{"mahal":"Tefenni","tur":"Mulhakat","bagli_acm":"Burdur"},{"mahal":"Yeşilova","tur":"Mulhakat","bagli_acm":"Burdur"},{"mahal":"Ağlasun","tur":"Bagli","bagli_acm":"Burdur","alt_durum":"Birleştirildi"},{"mahal":"Altınyayla (Burdur)","tur":"Bagli","bagli_acm":"Burdur","bagli_adliye":"Gölhisar","alt_durum":"Birleştirildi"},{"mahal":"Çavdır","tur":"Bagli","bagli_acm":"Burdur","bagli_adliye":"Gölhisar","alt_durum":"Birleştirildi"},{"mahal":"Çeltikçi","tur":"Bagli","bagli_acm":"Burdur","bagli_adliye":"Bucak","alt_durum":"Birleştirildi"},{"mahal":"Karamanlı","tur":"Bagli","bagli_acm":"Burdur","bagli_adliye":"Tefenni","alt_durum":"Birleştirildi"},{"mahal":"Kemer (Burdur)","tur":"Bagli","bagli_acm":"Burdur","alt_durum":"Birleştirildi"},{"mahal":"Burhaniye","tur":"ACM","bagli_acm":"Burhaniye"},{"mahal":"Ayvalık","tur":"Mulhakat","bagli_acm":"Burhaniye"},{"mahal":"Edremit","tur":"Mulhakat","bagli_acm":"Burhaniye"},{"mahal":"Gömeç","tur":"Bagli","bagli_acm":"Burhaniye","alt_durum":"Birleştirildi"},{"mahal":"Havran","tur":"Bagli","bagli_acm":"Burhaniye","bagli_adliye":"Edremit","alt_durum":"Birleştirildi"},{"mahal":"Bursa","tur":"ACM","bagli_acm":"Bursa"},{"mahal":"Harmancık","tur":"Mulhakat","bagli_acm":"Bursa"},{"mahal":"Keles","tur":"Mulhakat","bagli_acm":"Bursa"},{"mahal":"Mudanya","tur":"Mulhakat","bagli_acm":"Bursa"},{"mahal":"Orhaneli","tur":"Mulhakat","bagli_acm":"Bursa"},{"mahal":"Büyükorhan","tur":"Bagli","bagli_acm":"Bursa","bagli_adliye":"Orhaneli","alt_durum":"Birleştirildi"},{"mahal":"Gürsu","tur":"Bagli","bagli_acm":"Bursa","alt_durum":"Birleştirildi"},{"mahal":"Kestel","tur":"Bagli","bagli_acm":"Bursa","alt_durum":"Birleştirildi"},{"mahal":"Nilüfer","tur":"Bagli","bagli_acm":"Bursa","alt_durum":"Faal Değil"},{"mahal":"Osmangazi","tur":"Bagli","bagli_acm":"Bursa","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Yıldırım","tur":"Bagli","bagli_acm":"Bursa","alt_durum":"Faal Değil"},{"mahal":"Ceyhan","tur":"ACM","bagli_acm":"Ceyhan"},{"mahal":"Yumurtalık","tur":"Mulhakat","bagli_acm":"Ceyhan"},{"mahal":"Cizre","tur":"ACM","bagli_acm":"Cizre"},{"mahal":"İdil","tur":"Mulhakat","bagli_acm":"Cizre"},{"mahal":"Silopi","tur":"Mulhakat","bagli_acm":"Cizre"},{"mahal":"Güçlükonak","tur":"Bagli","bagli_acm":"Cizre","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Çanakkale","tur":"ACM","bagli_acm":"Çanakkale"},{"mahal":"Ayvacık","tur":"Mulhakat","bagli_acm":"Çanakkale"},{"mahal":"Bayramiç","tur":"Mulhakat","bagli_acm":"Çanakkale"},{"mahal":"Ezine","tur":"Mulhakat","bagli_acm":"Çanakkale"},{"mahal":"Gelibolu","tur":"Mulhakat","bagli_acm":"Çanakkale"},{"mahal":"Gökçeada","tur":"Mulhakat","bagli_acm":"Çanakkale"},{"mahal":"Lapseki","tur":"Mulhakat","bagli_acm":"Çanakkale"},{"mahal":"Bozcaada","tur":"Bagli","bagli_acm":"Çanakkale","bagli_adliye":"Ezine","alt_durum":"Birleştirildi"},{"mahal":"Eceabat","tur":"Bagli","bagli_acm":"Çanakkale","alt_durum":"Birleştirildi"},{"mahal":"Çankırı","tur":"ACM","bagli_acm":"Çankırı"},{"mahal":"Ilgaz","tur":"Mulhakat","bagli_acm":"Çankırı"},{"mahal":"Kurşunlu","tur":"Mulhakat","bagli_acm":"Çankırı"},{"mahal":"Şabanözü","tur":"Mulhakat","bagli_acm":"Çankırı"},{"mahal":"Atkaracalar","tur":"Bagli","bagli_acm":"Çankırı","bagli_adliye":"Kurşunlu","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Bayramören","tur":"Bagli","bagli_acm":"Çankırı","bagli_adliye":"Kurşunlu","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Eldivan","tur":"Bagli","bagli_acm":"Çankırı","alt_durum":"Birleştirildi"},{"mahal":"Kızılırmak","tur":"Bagli","bagli_acm":"Çankırı","alt_durum":"Birleştirildi"},{"mahal":"Korgun","tur":"Bagli","bagli_acm":"Çankırı","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Orta","tur":"Bagli","bagli_acm":"Çankırı","bagli_adliye":"Şabanözü","alt_durum":"Birleştirildi"},{"mahal":"Yapraklı","tur":"Bagli","bagli_acm":"Çankırı","alt_durum":"Birleştirildi"},{"mahal":"Çarşamba","tur":"ACM","bagli_acm":"Çarşamba"},{"mahal":"Terme","tur":"Mulhakat","bagli_acm":"Çarşamba"},{"mahal":"Ayvacık (Çarşamba)","tur":"Bagli","bagli_acm":"Çarşamba","alt_durum":"Birleştirildi"},{"mahal":"Salıpazarı","tur":"Bagli","bagli_acm":"Çarşamba","alt_durum":"Birleştirildi"},{"mahal":"Çerkezköy","tur":"ACM","bagli_acm":"Çerkezköy"},{"mahal":"Saray (Tekirdağ)","tur":"Mulhakat","bagli_acm":"Çerkezköy"},{"mahal":"Kapaklı","tur":"Bagli","bagli_acm":"Çerkezköy","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Çeşme","tur":"ACM","bagli_acm":"Çeşme"},{"mahal":"Karaburun","tur":"Mulhakat","bagli_acm":"Çeşme"},{"mahal":"Çorlu","tur":"ACM","bagli_acm":"Çorlu"},{"mahal":"Marmaraereğlisi","tur":"Mulhakat","bagli_acm":"Çorlu"},{"mahal":"Ergene","tur":"Bagli","bagli_acm":"Çorlu","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Çorum","tur":"ACM","bagli_acm":"Çorum"},{"mahal":"Bayat","tur":"Mulhakat","bagli_acm":"Çorum"},{"mahal":"İskilip","tur":"Mulhakat","bagli_acm":"Çorum"},{"mahal":"Kargı","tur":"Mulhakat","bagli_acm":"Çorum"},{"mahal":"Osmancık","tur":"Mulhakat","bagli_acm":"Çorum"},{"mahal":"Dodurga","tur":"Bagli","bagli_acm":"Çorum","bagli_adliye":"Osmancık","alt_durum":"Birleştirildi"},{"mahal":"Laçin","tur":"Bagli","bagli_acm":"Çorum","bagli_adliye":"Osmancık","alt_durum":"Birleştirildi"},{"mahal":"Mecitözü","tur":"Bagli","bagli_acm":"Çorum","alt_durum":"Birleştirildi"},{"mahal":"Oğuzlar","tur":"Bagli","bagli_acm":"Çorum","alt_durum":"Birleştirildi"},{"mahal":"Ortaköy (Çorum)","tur":"Bagli","bagli_acm":"Çorum","alt_durum":"Birleştirildi"},{"mahal":"Uğurludağ","tur":"Bagli","bagli_acm":"Çorum","bagli_adliye":"İskilip","alt_durum":"Birleştirildi"},{"mahal":"Denizli","tur":"ACM","bagli_acm":"Denizli"},{"mahal":"Acıpayam","tur":"Mulhakat","bagli_acm":"Denizli"},{"mahal":"Buldan","tur":"Mulhakat","bagli_acm":"Denizli"},{"mahal":"Çal","tur":"Mulhakat","bagli_acm":"Denizli"},{"mahal":"Çameli","tur":"Mulhakat","bagli_acm":"Denizli"},{"mahal":"Çardak","tur":"Mulhakat","bagli_acm":"Denizli"},{"mahal":"Çivril","tur":"Mulhakat","bagli_acm":"Denizli"},{"mahal":"Kale","tur":"Mulhakat","bagli_acm":"Denizli"},{"mahal":"Sarayköy","tur":"Mulhakat","bagli_acm":"Denizli"},{"mahal":"Tavas","tur":"Mulhakat","bagli_acm":"Denizli"},{"mahal":"Babadağ","tur":"Bagli","bagli_acm":"Denizli","bagli_adliye":"Sarayköy","alt_durum":"Birleştirildi"},{"mahal":"Baklan","tur":"Bagli","bagli_acm":"Denizli","bagli_adliye":"Çal","alt_durum":"Birleştirildi"},{"mahal":"Bekilli","tur":"Bagli","bagli_acm":"Denizli","bagli_adliye":"Çal","alt_durum":"Birleştirildi"},{"mahal":"Beyağaç","tur":"Bagli","bagli_acm":"Denizli","bagli_adliye":"Kale","alt_durum":"Birleştirildi"},{"mahal":"Bozkurt (Denizli)","tur":"Bagli","bagli_acm":"Denizli","bagli_adliye":"Çardak","alt_durum":"Birleştirildi"},{"mahal":"Güney","tur":"Bagli","bagli_acm":"Denizli","bagli_adliye":"Buldan","alt_durum":"Birleştirildi"},{"mahal":"Honaz","tur":"Bagli","bagli_acm":"Denizli","alt_durum":"Birleştirildi"},{"mahal":"Merkezefendi","tur":"Bagli","bagli_acm":"Denizli","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Pamukkale","tur":"Bagli","bagli_acm":"Denizli","alt_durum":"Birleştirildi"},{"mahal":"Serinhisar","tur":"Bagli","bagli_acm":"Denizli","bagli_adliye":"Acıpayam","alt_durum":"Birleştirildi"},{"mahal":"Develi","tur":"ACM","bagli_acm":"Develi"},{"mahal":"Tomarza","tur":"Mulhakat","bagli_acm":"Develi"},{"mahal":"Yahyalı","tur":"Mulhakat","bagli_acm":"Develi"},{"mahal":"Yeşilhisar","tur":"Mulhakat","bagli_acm":"Develi"},{"mahal":"Dinar","tur":"ACM","bagli_acm":"Dinar"},{"mahal":"Dazkırı","tur":"Mulhakat","bagli_acm":"Dinar"},{"mahal":"Başmakçı","tur":"Bagli","bagli_acm":"Dinar","bagli_adliye":"Dazkırı","alt_durum":"Birleştirildi"},{"mahal":"Evciler","tur":"Bagli","bagli_acm":"Dinar","bagli_adliye":"Dazkırı","alt_durum":"Faal Değil"},{"mahal":"Diyarbakır","tur":"ACM","bagli_acm":"Diyarbakır"},{"mahal":"Çınar","tur":"Mulhakat","bagli_acm":"Diyarbakır"},{"mahal":"Eğil","tur":"Mulhakat","bagli_acm":"Diyarbakır"},{"mahal":"Hani","tur":"Mulhakat","bagli_acm":"Diyarbakır"},{"mahal":"Hazro","tur":"Mulhakat","bagli_acm":"Diyarbakır"},{"mahal":"Kulp","tur":"Mulhakat","bagli_acm":"Diyarbakır"},{"mahal":"Lice","tur":"Mulhakat","bagli_acm":"Diyarbakır"},{"mahal":"Silvan","tur":"Mulhakat","bagli_acm":"Diyarbakır"},{"mahal":"Bağlar","tur":"Bagli","bagli_acm":"Diyarbakır","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Kayapınar","tur":"Bagli","bagli_acm":"Diyarbakır","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Kocaköy","tur":"Bagli","bagli_acm":"Diyarbakır","alt_durum":"Birleştirildi"},{"mahal":"Sur","tur":"Bagli","bagli_acm":"Diyarbakır","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Yenişehir (Diyarbakır)","tur":"Bagli","bagli_acm":"Diyarbakır","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Doğubayazıt","tur":"ACM","bagli_acm":"Doğubayazıt"},{"mahal":"Diyadin","tur":"Mulhakat","bagli_acm":"Doğubayazıt"},{"mahal":"Dörtyol","tur":"ACM","bagli_acm":"Dörtyol"},{"mahal":"Erzin","tur":"Mulhakat","bagli_acm":"Dörtyol"},{"mahal":"Payas","tur":"Bagli","bagli_acm":"Dörtyol","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Düzce","tur":"ACM","bagli_acm":"Düzce"},{"mahal":"Akçakoca","tur":"Mulhakat","bagli_acm":"Düzce"},{"mahal":"Yığılca","tur":"Mulhakat","bagli_acm":"Düzce"},{"mahal":"Cumayeri","tur":"Bagli","bagli_acm":"Düzce","alt_durum":"Birleştirildi"},{"mahal":"Çilimli","tur":"Bagli","bagli_acm":"Düzce","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Gölyaka","tur":"Bagli","bagli_acm":"Düzce","alt_durum":"Birleştirildi"},{"mahal":"Gümüşova","tur":"Bagli","bagli_acm":"Düzce","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Kaynaşlı","tur":"Bagli","bagli_acm":"Düzce","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Edirne","tur":"ACM","bagli_acm":"Edirne"},{"mahal":"Uzunköprü","tur":"Mulhakat","bagli_acm":"Edirne"},{"mahal":"Havsa","tur":"Bagli","bagli_acm":"Edirne","alt_durum":"Birleştirildi"},{"mahal":"Lalapaşa","tur":"Bagli","bagli_acm":"Edirne","alt_durum":"Birleştirildi"},{"mahal":"Meriç","tur":"Bagli","bagli_acm":"Edirne","bagli_adliye":"Uzunköprü","alt_durum":"Birleştirildi"},{"mahal":"Süloğlu","tur":"Bagli","bagli_acm":"Edirne","alt_durum":"Faal Değil"},{"mahal":"Elazığ","tur":"ACM","bagli_acm":"Elazığ"},{"mahal":"Çemişgezek","tur":"Mulhakat","bagli_acm":"Elazığ"},{"mahal":"Karakoçan","tur":"Mulhakat","bagli_acm":"Elazığ"},{"mahal":"Keban","tur":"Mulhakat","bagli_acm":"Elazığ"},{"mahal":"Kovancılar","tur":"Mulhakat","bagli_acm":"Elazığ"},{"mahal":"Maden","tur":"Mulhakat","bagli_acm":"Elazığ"},{"mahal":"Palu","tur":"Mulhakat","bagli_acm":"Elazığ"},{"mahal":"Ağın","tur":"Bagli","bagli_acm":"Elazığ","bagli_adliye":"Keban","alt_durum":"Birleştirildi"},{"mahal":"Alacakaya","tur":"Bagli","bagli_acm":"Elazığ","bagli_adliye":"Maden","alt_durum":"Birleştirildi"},{"mahal":"Arıcak","tur":"Bagli","bagli_acm":"Elazığ","bagli_adliye":"Palu","alt_durum":"Birleştirildi"},{"mahal":"Baskil","tur":"Bagli","bagli_acm":"Elazığ","alt_durum":"Birleştirildi"},{"mahal":"Sivrice","tur":"Bagli","bagli_acm":"Elazığ","alt_durum":"Birleştirildi"},{"mahal":"Yayladere","tur":"Bagli","bagli_acm":"Elazığ","bagli_adliye":"Karakoçan","alt_durum":"Birleştirildi"},{"mahal":"Elbistan","tur":"ACM","bagli_acm":"Elbistan"},{"mahal":"Afşin","tur":"Mulhakat","bagli_acm":"Elbistan"},{"mahal":"Ekinözü","tur":"Bagli","bagli_acm":"Elbistan","alt_durum":"Birleştirildi"},{"mahal":"Nurhak","tur":"Bagli","bagli_acm":"Elbistan","alt_durum":"Birleştirildi"},{"mahal":"Elmalı","tur":"ACM","bagli_acm":"Elmalı"},{"mahal":"Demre","tur":"Mulhakat","bagli_acm":"Elmalı"},{"mahal":"Finike","tur":"Mulhakat","bagli_acm":"Elmalı"},{"mahal":"Kaş","tur":"Mulhakat","bagli_acm":"Elmalı"},{"mahal":"Kumluca","tur":"Mulhakat","bagli_acm":"Elmalı"},{"mahal":"Erbaa","tur":"ACM","bagli_acm":"Erbaa"},{"mahal":"Niksar","tur":"Mulhakat","bagli_acm":"Erbaa"},{"mahal":"Başçiftlik","tur":"Bagli","bagli_acm":"Erbaa","bagli_adliye":"Niksar","alt_durum":"Birleştirildi"},{"mahal":"Erciş","tur":"ACM","bagli_acm":"Erciş"},{"mahal":"Çaldıran","tur":"Mulhakat","bagli_acm":"Erciş"},{"mahal":"Muradiye","tur":"Mulhakat","bagli_acm":"Erciş"},{"mahal":"Ereğli (Konya)","tur":"ACM","bagli_acm":"Ereğli (Konya)"},{"mahal":"Karapınar","tur":"Mulhakat","bagli_acm":"Ereğli (Konya)"},{"mahal":"Emirgazi","tur":"Bagli","bagli_acm":"Ereğli (Konya)","bagli_adliye":"Karapınar","alt_durum":"Birleştirildi"},{"mahal":"Halkapınar","tur":"Bagli","bagli_acm":"Ereğli (Konya)","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Ereğli (Zonguldak)","tur":"ACM","bagli_acm":"Ereğli (Zonguldak)"},{"mahal":"Alaplı","tur":"Mulhakat","bagli_acm":"Ereğli (Zonguldak)"},{"mahal":"Ergani","tur":"ACM","bagli_acm":"Ergani"},{"mahal":"Çermik","tur":"Mulhakat","bagli_acm":"Ergani"},{"mahal":"Çüngüş","tur":"Mulhakat","bagli_acm":"Ergani"},{"mahal":"Dicle","tur":"Mulhakat","bagli_acm":"Ergani"},{"mahal":"Ermenek","tur":"ACM","bagli_acm":"Ermenek"},{"mahal":"Sarıveliler","tur":"Mulhakat","bagli_acm":"Ermenek"},{"mahal":"Başyayla","tur":"Bagli","bagli_acm":"Ermenek","alt_durum":"Birleştirildi"},{"mahal":"Erzincan","tur":"ACM","bagli_acm":"Erzincan"},{"mahal":"Çayırlı","tur":"Mulhakat","bagli_acm":"Erzincan"},{"mahal":"İliç","tur":"Mulhakat","bagli_acm":"Erzincan"},{"mahal":"Kemah","tur":"Mulhakat","bagli_acm":"Erzincan"},{"mahal":"Kemaliye","tur":"Mulhakat","bagli_acm":"Erzincan"},{"mahal":"Refahiye","tur":"Mulhakat","bagli_acm":"Erzincan"},{"mahal":"Tercan","tur":"Mulhakat","bagli_acm":"Erzincan"},{"mahal":"Otlukbeli","tur":"Bagli","bagli_acm":"Erzincan","bagli_adliye":"Çayırlı","alt_durum":"Birleştirildi"},{"mahal":"Üzümlü","tur":"Bagli","bagli_acm":"Erzincan","alt_durum":"Birleştirildi"},{"mahal":"Erzurum","tur":"ACM","bagli_acm":"Erzurum"},{"mahal":"Aşkale","tur":"Mulhakat","bagli_acm":"Erzurum"},{"mahal":"Çat","tur":"Mulhakat","bagli_acm":"Erzurum"},{"mahal":"Horasan","tur":"Mulhakat","bagli_acm":"Erzurum"},{"mahal":"İspir","tur":"Mulhakat","bagli_acm":"Erzurum"},{"mahal":"Karayazı","tur":"Mulhakat","bagli_acm":"Erzurum"},{"mahal":"Pasinler","tur":"Mulhakat","bagli_acm":"Erzurum"},{"mahal":"Tortum","tur":"Mulhakat","bagli_acm":"Erzurum"},{"mahal":"Aziziye","tur":"Bagli","bagli_acm":"Erzurum","alt_durum":"Faal Değil"},{"mahal":"Köprüköy","tur":"Bagli","bagli_acm":"Erzurum","bagli_adliye":"Pasinler","alt_durum":"Birleştirildi"},{"mahal":"Palandöken","tur":"Bagli","bagli_acm":"Erzurum","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Pazaryolu","tur":"Bagli","bagli_acm":"Erzurum","bagli_adliye":"İspir","alt_durum":"Birleştirildi"},{"mahal":"Uzundere","tur":"Bagli","bagli_acm":"Erzurum","bagli_adliye":"Tortum","alt_durum":"Birleştirildi"},{"mahal":"Yakutiye","tur":"Bagli","bagli_acm":"Erzurum","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Eskişehir","tur":"ACM","bagli_acm":"Eskişehir"},{"mahal":"Beylikova","tur":"Mulhakat","bagli_acm":"Eskişehir"},{"mahal":"Çifteler","tur":"Mulhakat","bagli_acm":"Eskişehir"},{"mahal":"İnönü","tur":"Mulhakat","bagli_acm":"Eskişehir"},{"mahal":"Mihalıççık","tur":"Mulhakat","bagli_acm":"Eskişehir"},{"mahal":"Sivrihisar","tur":"Mulhakat","bagli_acm":"Eskişehir"},{"mahal":"Alpu","tur":"Bagli","bagli_acm":"Eskişehir","bagli_adliye":"Beylikova","alt_durum":"Birleştirildi"},{"mahal":"Günyüzü","tur":"Bagli","bagli_acm":"Eskişehir","bagli_adliye":"Sivrihisar","alt_durum":"Birleştirildi"},{"mahal":"Han","tur":"Bagli","bagli_acm":"Eskişehir","bagli_adliye":"Çifteler","alt_durum":"Birleştirildi"},{"mahal":"Mahmudiye","tur":"Bagli","bagli_acm":"Eskişehir","bagli_adliye":"Çifteler","alt_durum":"Birleştirildi"},{"mahal":"Mihalgazi","tur":"Bagli","bagli_acm":"Eskişehir","alt_durum":"Birleştirildi"},{"mahal":"Odunpazarı","tur":"Bagli","bagli_acm":"Eskişehir","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Sarıcakaya","tur":"Bagli","bagli_acm":"Eskişehir","alt_durum":"Birleştirildi"},{"mahal":"Seyitgazi","tur":"Bagli","bagli_acm":"Eskişehir","alt_durum":"Birleştirildi"},{"mahal":"Tepebaşı","tur":"Bagli","bagli_acm":"Eskişehir","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Fatsa","tur":"ACM","bagli_acm":"Fatsa"},{"mahal":"Aybastı","tur":"Mulhakat","bagli_acm":"Fatsa"},{"mahal":"Korgan","tur":"Mulhakat","bagli_acm":"Fatsa"},{"mahal":"Kumru","tur":"Mulhakat","bagli_acm":"Fatsa"},{"mahal":"Çamaş","tur":"Bagli","bagli_acm":"Fatsa","alt_durum":"Birleştirildi"},{"mahal":"Çatalpınar","tur":"Bagli","bagli_acm":"Fatsa","alt_durum":"Birleştirildi"},{"mahal":"Kabataş","tur":"Bagli","bagli_acm":"Fatsa","bagli_adliye":"Aybastı","alt_durum":"Birleştirildi"},{"mahal":"Fethiye","tur":"ACM","bagli_acm":"Fethiye"},{"mahal":"Ortaca","tur":"Mulhakat","bagli_acm":"Fethiye"},{"mahal":"Seydikemer","tur":"Mulhakat","bagli_acm":"Muğla","bagli_adliye":"Fethiye"},{"mahal":"Dalaman","tur":"Bagli","bagli_acm":"Fethiye","bagli_adliye":"Ortaca","alt_durum":"Birleştirildi"},{"mahal":"Gaziantep","tur":"ACM","bagli_acm":"Gaziantep"},{"mahal":"Araban","tur":"Mulhakat","bagli_acm":"Gaziantep"},{"mahal":"Oğuzeli","tur":"Bagli","bagli_acm":"Gaziantep","alt_durum":"Birleştirildi"},{"mahal":"Şahinbey","tur":"Bagli","bagli_acm":"Gaziantep","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Şehitkamil","tur":"Bagli","bagli_acm":"Gaziantep","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Yavuzeli","tur":"Bagli","bagli_acm":"Gaziantep","alt_durum":"Birleştirildi"},{"mahal":"Gaziosmanpaşa","tur":"ACM","bagli_acm":"Gaziosmanpaşa"},{"mahal":"Arnavutköy","tur":"Bagli","bagli_acm":"Gaziosmanpaşa","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Eyüpsultan","tur":"Bagli","bagli_acm":"Gaziosmanpaşa","alt_durum":"Birleştirildi"},{"mahal":"Sultangazi","tur":"Bagli","bagli_acm":"Gaziosmanpaşa","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Gebze","tur":"ACM","bagli_acm":"Gebze"},{"mahal":"Çayırova","tur":"Bagli","bagli_acm":"Gebze","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Darıca","tur":"Bagli","bagli_acm":"Gebze","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Dilovası","tur":"Bagli","bagli_acm":"Gebze","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Gemlik","tur":"ACM","bagli_acm":"Gemlik"},{"mahal":"Orhangazi","tur":"Mulhakat","bagli_acm":"Gemlik"},{"mahal":"Giresun","tur":"ACM","bagli_acm":"Giresun"},{"mahal":"Bulancak","tur":"Mulhakat","bagli_acm":"Giresun"},{"mahal":"Dereli","tur":"Mulhakat","bagli_acm":"Giresun"},{"mahal":"Espiye","tur":"Mulhakat","bagli_acm":"Giresun"},{"mahal":"Görele","tur":"Mulhakat","bagli_acm":"Giresun"},{"mahal":"Tirebolu","tur":"Mulhakat","bagli_acm":"Giresun"},{"mahal":"Çanakçı","tur":"Bagli","bagli_acm":"Giresun","bagli_adliye":"Görele","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Doğankent","tur":"Bagli","bagli_acm":"Giresun","bagli_adliye":"Tirebolu","alt_durum":"Faal Değil"},{"mahal":"Eynesil","tur":"Bagli","bagli_acm":"Giresun","bagli_adliye":"Görele","alt_durum":"Birleştirildi"},{"mahal":"Güce","tur":"Bagli","bagli_acm":"Giresun","bagli_adliye":"Tirebolu","alt_durum":"Faal Değil"},{"mahal":"Keşap","tur":"Bagli","bagli_acm":"Giresun","alt_durum":"Birleştirildi"},{"mahal":"Piraziz","tur":"Bagli","bagli_acm":"Giresun","bagli_adliye":"Bulancak","alt_durum":"Birleştirildi"},{"mahal":"Yağlıdere","tur":"Bagli","bagli_acm":"Giresun","bagli_adliye":"Espiye","alt_durum":"Birleştirildi"},{"mahal":"Gümüşhane","tur":"ACM","bagli_acm":"Gümüşhane"},{"mahal":"Kelkit","tur":"Mulhakat","bagli_acm":"Gümüşhane"},{"mahal":"Şiran","tur":"Mulhakat","bagli_acm":"Gümüşhane"},{"mahal":"Torul","tur":"Mulhakat","bagli_acm":"Gümüşhane"},{"mahal":"Köse","tur":"Bagli","bagli_acm":"Gümüşhane","bagli_adliye":"Kelkit","alt_durum":"Birleştirildi"},{"mahal":"Kürtün","tur":"Bagli","bagli_acm":"Gümüşhane","bagli_adliye":"Torul","alt_durum":"Birleştirildi"},{"mahal":"Hakkari","tur":"ACM","bagli_acm":"Hakkari"},{"mahal":"Çukurca","tur":"Mulhakat","bagli_acm":"Hakkari"},{"mahal":"Hatay","tur":"ACM","bagli_acm":"Hatay"},{"mahal":"Altınözü","tur":"Mulhakat","bagli_acm":"Hatay"},{"mahal":"Samandağ","tur":"Mulhakat","bagli_acm":"Hatay"},{"mahal":"Yayladağı","tur":"Mulhakat","bagli_acm":"Hatay"},{"mahal":"Antakya","tur":"Bagli","bagli_acm":"Hatay","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Defne","tur":"Bagli","bagli_acm":"Hatay","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Hınıs","tur":"ACM","bagli_acm":"Hınıs"},{"mahal":"Tekman","tur":"Mulhakat","bagli_acm":"Hınıs"},{"mahal":"Karaçoban","tur":"Bagli","bagli_acm":"Hınıs","alt_durum":"Birleştirildi"},{"mahal":"Iğdır","tur":"ACM","bagli_acm":"Iğdır"},{"mahal":"Aralık","tur":"Mulhakat","bagli_acm":"Iğdır"},{"mahal":"Tuzluca","tur":"Mulhakat","bagli_acm":"Iğdır"},{"mahal":"Karakoyunlu","tur":"Bagli","bagli_acm":"Iğdır","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Isparta","tur":"ACM","bagli_acm":"Isparta"},{"mahal":"Eğirdir","tur":"Mulhakat","bagli_acm":"Isparta"},{"mahal":"Keçiborlu","tur":"Mulhakat","bagli_acm":"Isparta"},{"mahal":"Senirkent","tur":"Mulhakat","bagli_acm":"Isparta"},{"mahal":"Sütçüler","tur":"Mulhakat","bagli_acm":"Isparta"},{"mahal":"Aksu","tur":"Bagli","bagli_acm":"Isparta","bagli_adliye":"Eğirdir","alt_durum":"Birleştirildi"},{"mahal":"Atabey","tur":"Bagli","bagli_acm":"Isparta","alt_durum":"Birleştirildi"},{"mahal":"Gönen (Isparta)","tur":"Bagli","bagli_acm":"Isparta","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Uluborlu","tur":"Bagli","bagli_acm":"Isparta","bagli_adliye":"Keçiborlu","alt_durum":"Birleştirildi"},{"mahal":"İnebolu","tur":"ACM","bagli_acm":"İnebolu"},{"mahal":"Küre","tur":"Mulhakat","bagli_acm":"İnebolu"},{"mahal":"Abana","tur":"Bagli","bagli_acm":"İnebolu","alt_durum":"Birleştirildi"},{"mahal":"Ağlı","tur":"Bagli","bagli_acm":"İnebolu","bagli_adliye":"Küre","alt_durum":"Birleştirildi"},{"mahal":"Bozkurt (İnebolu)","tur":"Bagli","bagli_acm":"İnebolu","alt_durum":"Birleştirildi"},{"mahal":"Çatalzeytin","tur":"Bagli","bagli_acm":"İnebolu","alt_durum":"Birleştirildi"},{"mahal":"Doğanyurt","tur":"Bagli","bagli_acm":"İnebolu","alt_durum":"Birleştirildi"},{"mahal":"İnegöl","tur":"ACM","bagli_acm":"İnegöl"},{"mahal":"İznik","tur":"Mulhakat","bagli_acm":"İnegöl"},{"mahal":"Yenişehir","tur":"Mulhakat","bagli_acm":"İnegöl"},{"mahal":"İskenderun","tur":"ACM","bagli_acm":"İskenderun"},{"mahal":"Arsuz","tur":"Bagli","bagli_acm":"İskenderun","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Belen","tur":"Bagli","bagli_acm":"İskenderun","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"İslahiye","tur":"ACM","bagli_acm":"İslahiye"},{"mahal":"Nurdağı","tur":"Mulhakat","bagli_acm":"İslahiye"},{"mahal":"İstanbul","tur":"ACM","bagli_acm":"İstanbul"},{"mahal":"Bayrampaşa","tur":"Bagli","bagli_acm":"İstanbul","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Beşiktaş","tur":"Bagli","bagli_acm":"İstanbul","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Beyoğlu","tur":"Bagli","bagli_acm":"İstanbul","alt_durum":"Birleştirildi"},{"mahal":"Fatih","tur":"Bagli","bagli_acm":"İstanbul","alt_durum":"Birleştirildi"},{"mahal":"Kağıthane","tur":"Bagli","bagli_acm":"İstanbul","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Sarıyer","tur":"Bagli","bagli_acm":"İstanbul","alt_durum":"Birleştirildi"},{"mahal":"Şişli","tur":"Bagli","bagli_acm":"İstanbul","alt_durum":"Birleştirildi"},{"mahal":"İstanbul Anadolu","tur":"ACM","bagli_acm":"İstanbul Anadolu"},{"mahal":"Adalar","tur":"Mulhakat","bagli_acm":"İstanbul Anadolu"},{"mahal":"Beykoz","tur":"Mulhakat","bagli_acm":"İstanbul","bagli_adliye":"İstanbul Anadolu"},{"mahal":"Şile","tur":"Mulhakat","bagli_acm":"İstanbul Anadolu"},{"mahal":"Ataşehir","tur":"Bagli","bagli_acm":"İstanbul Anadolu","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Çekmeköy","tur":"Bagli","bagli_acm":"İstanbul Anadolu","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Kadıköy","tur":"Bagli","bagli_acm":"İstanbul Anadolu","alt_durum":"Birleştirildi"},{"mahal":"Kartal","tur":"Bagli","bagli_acm":"İstanbul Anadolu","alt_durum":"Birleştirildi"},{"mahal":"Maltepe","tur":"Bagli","bagli_acm":"İstanbul Anadolu","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Pendik","tur":"Bagli","bagli_acm":"İstanbul Anadolu","alt_durum":"Birleştirildi"},{"mahal":"Sancaktepe","tur":"Bagli","bagli_acm":"İstanbul Anadolu","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Sultanbeyli","tur":"Bagli","bagli_acm":"İstanbul Anadolu","alt_durum":"Birleştirildi"},{"mahal":"Tuzla","tur":"Bagli","bagli_acm":"İstanbul Anadolu","alt_durum":"Birleştirildi"},{"mahal":"Ümraniye","tur":"Bagli","bagli_acm":"İstanbul Anadolu","alt_durum":"Birleştirildi"},{"mahal":"Üsküdar","tur":"Bagli","bagli_acm":"İstanbul Anadolu","alt_durum":"Birleştirildi"},{"mahal":"İzmir","tur":"ACM","bagli_acm":"İzmir"},{"mahal":"Kemalpaşa","tur":"Mulhakat","bagli_acm":"İzmir"},{"mahal":"Menderes","tur":"Mulhakat","bagli_acm":"İzmir"},{"mahal":"Seferihisar","tur":"Mulhakat","bagli_acm":"İzmir"},{"mahal":"Urla","tur":"Mulhakat","bagli_acm":"İzmir"},{"mahal":"Balçova","tur":"Bagli","bagli_acm":"İzmir","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Bayraklı","tur":"Bagli","bagli_acm":"İzmir","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Bornova","tur":"Bagli","bagli_acm":"İzmir","alt_durum":"Birleştirildi"},{"mahal":"Buca","tur":"Bagli","bagli_acm":"İzmir","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Gaziemir","tur":"Bagli","bagli_acm":"İzmir","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Güzelbahçe","tur":"Bagli","bagli_acm":"İzmir","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Karabağlar","tur":"Bagli","bagli_acm":"İzmir","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Konak","tur":"Bagli","bagli_acm":"İzmir","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Narlıdere","tur":"Bagli","bagli_acm":"İzmir","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Kadirli","tur":"ACM","bagli_acm":"Kadirli"},{"mahal":"Sumbas","tur":"Bagli","bagli_acm":"Kadirli","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Kahramanmaraş","tur":"ACM","bagli_acm":"Kahramanmaraş"},{"mahal":"Andırın","tur":"Mulhakat","bagli_acm":"Kahramanmaraş"},{"mahal":"Göksun","tur":"Mulhakat","bagli_acm":"Kahramanmaraş"},{"mahal":"Pazarcık","tur":"Mulhakat","bagli_acm":"Kahramanmaraş"},{"mahal":"Türkoğlu","tur":"Mulhakat","bagli_acm":"Kahramanmaraş"},{"mahal":"Çağlayancerit","tur":"Bagli","bagli_acm":"Kahramanmaraş","bagli_adliye":"Pazarcık","alt_durum":"Birleştirildi"},{"mahal":"Dulkadiroğlu","tur":"Bagli","bagli_acm":"Kahramanmaraş","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Onikişubat","tur":"Bagli","bagli_acm":"Kahramanmaraş","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Kahta","tur":"ACM","bagli_acm":"Kahta"},{"mahal":"Gerger","tur":"Mulhakat","bagli_acm":"Kahta"},{"mahal":"Sincik","tur":"Bagli","bagli_acm":"Kahta","alt_durum":"Birleştirildi"},{"mahal":"Karabük","tur":"ACM","bagli_acm":"Karabük"},{"mahal":"Çerkeş","tur":"Mulhakat","bagli_acm":"Çankırı"},{"mahal":"Eskipazar","tur":"Mulhakat","bagli_acm":"Karabük"},{"mahal":"Safranbolu","tur":"Mulhakat","bagli_acm":"Karabük"},{"mahal":"Yenice (Karabük)","tur":"Mulhakat","bagli_acm":"Karabük"},{"mahal":"Eflani","tur":"Bagli","bagli_acm":"Karabük","bagli_adliye":"Safranbolu","alt_durum":"Birleştirildi"},{"mahal":"Ovacık (Karabük)","tur":"Bagli","bagli_acm":"Karabük","alt_durum":"Birleştirildi"},{"mahal":"Karaman","tur":"ACM","bagli_acm":"Karaman"},{"mahal":"Ayrancı","tur":"Bagli","bagli_acm":"Karaman","alt_durum":"Birleştirildi"},{"mahal":"Kazımkarabekir","tur":"Bagli","bagli_acm":"Karaman","alt_durum":"Birleştirildi"},{"mahal":"Kars","tur":"ACM","bagli_acm":"Kars"},{"mahal":"Arpaçay","tur":"Mulhakat","bagli_acm":"Kars"},{"mahal":"Digor","tur":"Mulhakat","bagli_acm":"Kars"},{"mahal":"Kağızman","tur":"Mulhakat","bagli_acm":"Kars"},{"mahal":"Sarıkamış","tur":"Mulhakat","bagli_acm":"Kars"},{"mahal":"Selim","tur":"Mulhakat","bagli_acm":"Kars"},{"mahal":"Akyaka","tur":"Bagli","bagli_acm":"Kars","alt_durum":"Birleştirildi"},{"mahal":"Susuz","tur":"Bagli","bagli_acm":"Kars","alt_durum":"Birleştirildi"},{"mahal":"Karşıyaka","tur":"ACM","bagli_acm":"Karşıyaka"},{"mahal":"Çiğli","tur":"Bagli","bagli_acm":"Karşıyaka","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Kastamonu","tur":"ACM","bagli_acm":"Kastamonu"},{"mahal":"Araç","tur":"Mulhakat","bagli_acm":"Kastamonu"},{"mahal":"Azdavay","tur":"Mulhakat","bagli_acm":"Kastamonu"},{"mahal":"Cide","tur":"Mulhakat","bagli_acm":"Kastamonu"},{"mahal":"Devrekani","tur":"Mulhakat","bagli_acm":"Kastamonu"},{"mahal":"Taşköprü","tur":"Mulhakat","bagli_acm":"Kastamonu"},{"mahal":"Tosya","tur":"Mulhakat","bagli_acm":"Kastamonu"},{"mahal":"Daday","tur":"Bagli","bagli_acm":"Kastamonu","alt_durum":"Birleştirildi"},{"mahal":"Hanönü","tur":"Bagli","bagli_acm":"Kastamonu","bagli_adliye":"Taşköprü","alt_durum":"Birleştirildi"},{"mahal":"İhsangazi","tur":"Bagli","bagli_acm":"Kastamonu","alt_durum":"Birleştirildi"},{"mahal":"Pınarbaşı (Kastamonu)","tur":"Bagli","bagli_acm":"Kastamonu","bagli_adliye":"Azdavay","alt_durum":"Birleştirildi"},{"mahal":"Seydiler","tur":"Bagli","bagli_acm":"Kastamonu","bagli_adliye":"Devrekani","alt_durum":"Birleştirildi"},{"mahal":"Şenpazar","tur":"Bagli","bagli_acm":"Kastamonu","bagli_adliye":"Cide","alt_durum":"Birleştirildi"},{"mahal":"Kayseri","tur":"ACM","bagli_acm":"Kayseri"},{"mahal":"Bünyan","tur":"Mulhakat","bagli_acm":"Kayseri"},{"mahal":"İncesu","tur":"Mulhakat","bagli_acm":"Kayseri"},{"mahal":"Pınarbaşı","tur":"Mulhakat","bagli_acm":"Kayseri"},{"mahal":"Sarıoğlan","tur":"Mulhakat","bagli_acm":"Kayseri"},{"mahal":"Sarız","tur":"Mulhakat","bagli_acm":"Kayseri"},{"mahal":"Akkışla","tur":"Bagli","bagli_acm":"Kayseri","bagli_adliye":"Sarıoğlan","alt_durum":"Birleştirildi"},{"mahal":"Felahiye","tur":"Bagli","bagli_acm":"Kayseri","alt_durum":"Birleştirildi"},{"mahal":"Hacılar","tur":"Bagli","bagli_acm":"Kayseri","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Kocasinan","tur":"Bagli","bagli_acm":"Kayseri","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Melikgazi","tur":"Bagli","bagli_acm":"Kayseri","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Özvatan","tur":"Bagli","bagli_acm":"Kayseri","bagli_adliye":"Felahiye","alt_durum":"Birleştirildi"},{"mahal":"Talas","tur":"Bagli","bagli_acm":"Kayseri","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Keşan","tur":"ACM","bagli_acm":"Keşan"},{"mahal":"Enez","tur":"Mulhakat","bagli_acm":"Keşan"},{"mahal":"İpsala","tur":"Mulhakat","bagli_acm":"Keşan"},{"mahal":"Kırıkhan","tur":"ACM","bagli_acm":"Kırıkhan"},{"mahal":"Hassa","tur":"Mulhakat","bagli_acm":"Kırıkhan"},{"mahal":"Kırıkkale","tur":"ACM","bagli_acm":"Kırıkkale"},{"mahal":"Delice","tur":"Mulhakat","bagli_acm":"Kırıkkale"},{"mahal":"Keskin","tur":"Mulhakat","bagli_acm":"Kırıkkale"},{"mahal":"Sulakyurt","tur":"Mulhakat","bagli_acm":"Kırıkkale"},{"mahal":"Bahşılı","tur":"Bagli","bagli_acm":"Kırıkkale","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Balışeyh","tur":"Bagli","bagli_acm":"Kırıkkale","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Çelebi","tur":"Bagli","bagli_acm":"Kırıkkale","bagli_adliye":"Keskin","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Karakeçili","tur":"Bagli","bagli_acm":"Kırıkkale","alt_durum":"Birleştirildi"},{"mahal":"Yahşihan","tur":"Bagli","bagli_acm":"Kırıkkale","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Kırklareli","tur":"ACM","bagli_acm":"Kırklareli"},{"mahal":"Babaeski","tur":"Mulhakat","bagli_acm":"Kırklareli"},{"mahal":"Demirköy","tur":"Mulhakat","bagli_acm":"Kırklareli"},{"mahal":"Kofçaz","tur":"Bagli","bagli_acm":"Kırklareli","alt_durum":"Birleştirildi"},{"mahal":"Pehlivanköy","tur":"Bagli","bagli_acm":"Kırklareli","bagli_adliye":"Babaeski","alt_durum":"Birleştirildi"},{"mahal":"Kırşehir","tur":"ACM","bagli_acm":"Kırşehir"},{"mahal":"Çiçekdağı","tur":"Mulhakat","bagli_acm":"Kırşehir"},{"mahal":"Kaman","tur":"Mulhakat","bagli_acm":"Kırşehir"},{"mahal":"Mucur","tur":"Mulhakat","bagli_acm":"Kırşehir"},{"mahal":"Akçakent","tur":"Bagli","bagli_acm":"Kırşehir","bagli_adliye":"Çiçekdağı","alt_durum":"Birleştirildi"},{"mahal":"Akpınar","tur":"Bagli","bagli_acm":"Kırşehir","alt_durum":"Birleştirildi"},{"mahal":"Boztepe","tur":"Bagli","bagli_acm":"Kırşehir","alt_durum":"Birleştirildi"},{"mahal":"Kilis","tur":"ACM","bagli_acm":"Kilis"},{"mahal":"Elbeyli","tur":"Bagli","bagli_acm":"Kilis","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Musabeyli","tur":"Bagli","bagli_acm":"Kilis","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Polateli","tur":"Bagli","bagli_acm":"Kilis","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Kocaeli","tur":"ACM","bagli_acm":"Kocaeli"},{"mahal":"Gölcük","tur":"Mulhakat","bagli_acm":"Kocaeli"},{"mahal":"Kandıra","tur":"Mulhakat","bagli_acm":"Kocaeli"},{"mahal":"Karamürsel","tur":"Mulhakat","bagli_acm":"Kocaeli"},{"mahal":"Körfez","tur":"Mulhakat","bagli_acm":"Kocaeli"},{"mahal":"Başiskele","tur":"Bagli","bagli_acm":"Kocaeli","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Derince","tur":"Bagli","bagli_acm":"Kocaeli","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"İzmit","tur":"Bagli","bagli_acm":"Kocaeli","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Kartepe","tur":"Bagli","bagli_acm":"Kocaeli","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Konya","tur":"ACM","bagli_acm":"Konya"},{"mahal":"Cihanbeyli","tur":"Mulhakat","bagli_acm":"Konya"},{"mahal":"Çumra","tur":"Mulhakat","bagli_acm":"Konya"},{"mahal":"Hadim","tur":"Mulhakat","bagli_acm":"Konya"},{"mahal":"Kadınhanı","tur":"Mulhakat","bagli_acm":"Konya"},{"mahal":"Kulu","tur":"Mulhakat","bagli_acm":"Konya"},{"mahal":"Sarayönü","tur":"Mulhakat","bagli_acm":"Konya"},{"mahal":"Akören","tur":"Bagli","bagli_acm":"Konya","alt_durum":"Birleştirildi"},{"mahal":"Altınekin","tur":"Bagli","bagli_acm":"Konya","alt_durum":"Birleştirildi"},{"mahal":"Derbent","tur":"Bagli","bagli_acm":"Konya","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Güneysınır","tur":"Bagli","bagli_acm":"Konya","bagli_adliye":"Çumra","alt_durum":"Birleştirildi"},{"mahal":"Karatay","tur":"Bagli","bagli_acm":"Konya","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Meram","tur":"Bagli","bagli_acm":"Konya","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Selçuklu","tur":"Bagli","bagli_acm":"Konya","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Taşkent","tur":"Bagli","bagli_acm":"Konya","bagli_adliye":"Hadim","alt_durum":"Birleştirildi"},{"mahal":"Kozan","tur":"ACM","bagli_acm":"Kozan"},{"mahal":"Aladağ","tur":"Mulhakat","bagli_acm":"Kozan"},{"mahal":"Feke","tur":"Mulhakat","bagli_acm":"Kozan"},{"mahal":"İmamoğlu","tur":"Mulhakat","bagli_acm":"Kozan"},{"mahal":"Tufanbeyli","tur":"Mulhakat","bagli_acm":"Kozan"},{"mahal":"Saimbeyli","tur":"Bagli","bagli_acm":"Kozan","bagli_adliye":"Feke","alt_durum":"Birleştirildi"},{"mahal":"Küçükçekmece","tur":"ACM","bagli_acm":"Küçükçekmece"},{"mahal":"Avcılar","tur":"Bagli","bagli_acm":"Küçükçekmece","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Başakşehir","tur":"Bagli","bagli_acm":"Küçükçekmece","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Kütahya","tur":"ACM","bagli_acm":"Kütahya"},{"mahal":"Altıntaş","tur":"Mulhakat","bagli_acm":"Kütahya"},{"mahal":"Gediz","tur":"Mulhakat","bagli_acm":"Kütahya"},{"mahal":"Aslanapa","tur":"Bagli","bagli_acm":"Kütahya","alt_durum":"Birleştirildi"},{"mahal":"Çavdarhisar","tur":"Bagli","bagli_acm":"Kütahya","bagli_adliye":"Gediz","alt_durum":"Birleştirildi"},{"mahal":"Dumlupınar","tur":"Bagli","bagli_acm":"Kütahya","bagli_adliye":"Altıntaş","alt_durum":"Birleştirildi"},{"mahal":"Şaphane","tur":"Bagli","bagli_acm":"Kütahya","bagli_adliye":"Gediz","alt_durum":"Birleştirildi"},{"mahal":"Lüleburgaz","tur":"ACM","bagli_acm":"Lüleburgaz"},{"mahal":"Pınarhisar","tur":"Mulhakat","bagli_acm":"Lüleburgaz"},{"mahal":"Vize","tur":"Mulhakat","bagli_acm":"Lüleburgaz"},{"mahal":"Malatya","tur":"ACM","bagli_acm":"Malatya"},{"mahal":"Akçadağ","tur":"Mulhakat","bagli_acm":"Malatya"},{"mahal":"Arapgir","tur":"Mulhakat","bagli_acm":"Malatya"},{"mahal":"Darende","tur":"Mulhakat","bagli_acm":"Malatya"},{"mahal":"Doğanşehir","tur":"Mulhakat","bagli_acm":"Malatya"},{"mahal":"Hekimhan","tur":"Mulhakat","bagli_acm":"Malatya"},{"mahal":"Pütürge","tur":"Mulhakat","bagli_acm":"Malatya"},{"mahal":"Arguvan","tur":"Bagli","bagli_acm":"Malatya","alt_durum":"Birleştirildi"},{"mahal":"Battalgazi","tur":"Bagli","bagli_acm":"Malatya","alt_durum":"Birleştirildi"},{"mahal":"Doğanyol","tur":"Bagli","bagli_acm":"Malatya","bagli_adliye":"Pütürge","alt_durum":"Birleştirildi"},{"mahal":"Kale (Malatya)","tur":"Bagli","bagli_acm":"Malatya","alt_durum":"Birleştirildi"},{"mahal":"Kuluncak","tur":"Bagli","bagli_acm":"Malatya","bagli_adliye":"Hekimhan","alt_durum":"Birleştirildi"},{"mahal":"Yazıhan","tur":"Bagli","bagli_acm":"Malatya","alt_durum":"Birleştirildi"},{"mahal":"Yeşilyurt (Malatya)","tur":"Bagli","bagli_acm":"Malatya","alt_durum":"Birleştirildi"},{"mahal":"Manavgat","tur":"ACM","bagli_acm":"Manavgat"},{"mahal":"Akseki","tur":"Mulhakat","bagli_acm":"Manavgat"},{"mahal":"Gündoğmuş","tur":"Mulhakat","bagli_acm":"Manavgat"},{"mahal":"Serik","tur":"ACM","bagli_acm":"Serik"},{"mahal":"İbradı","tur":"Bagli","bagli_acm":"Manavgat","bagli_adliye":"Akseki","alt_durum":"Birleştirildi"},{"mahal":"Manisa","tur":"ACM","bagli_acm":"Manisa"},{"mahal":"Saruhanlı","tur":"Mulhakat","bagli_acm":"Manisa"},{"mahal":"Şehzadeler","tur":"Bagli","bagli_acm":"Manisa","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Yunusemre","tur":"Bagli","bagli_acm":"Manisa","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Mardin","tur":"ACM","bagli_acm":"Mardin"},{"mahal":"Derik","tur":"Mulhakat","bagli_acm":"Mardin"},{"mahal":"Kızıltepe","tur":"Mulhakat","bagli_acm":"Mardin"},{"mahal":"Mazıdağı","tur":"Mulhakat","bagli_acm":"Mardin"},{"mahal":"Nusaybin","tur":"Mulhakat","bagli_acm":"Mardin"},{"mahal":"Ömerli","tur":"Mulhakat","bagli_acm":"Mardin"},{"mahal":"Savur","tur":"Mulhakat","bagli_acm":"Mardin"},{"mahal":"Artuklu","tur":"Bagli","bagli_acm":"Mardin","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Yeşilli","tur":"Bagli","bagli_acm":"Mardin","alt_durum":"Faal Değil"},{"mahal":"Menemen","tur":"ACM","bagli_acm":"Menemen"},{"mahal":"Aliağa","tur":"Mulhakat","bagli_acm":"Menemen"},{"mahal":"Foça","tur":"Mulhakat","bagli_acm":"Menemen"},{"mahal":"Mersin","tur":"ACM","bagli_acm":"Mersin"},{"mahal":"Erdemli","tur":"Mulhakat","bagli_acm":"Mersin"},{"mahal":"Akdeniz","tur":"Bagli","bagli_acm":"Mersin","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Mezitli","tur":"Bagli","bagli_acm":"Mersin","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Toroslar","tur":"Bagli","bagli_acm":"Mersin","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Yenişehir (Mersin)","tur":"Bagli","bagli_acm":"Mersin","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Merzifon","tur":"ACM","bagli_acm":"Merzifon"},{"mahal":"Gümüşhacıköy","tur":"Mulhakat","bagli_acm":"Merzifon"},{"mahal":"Hamamözü","tur":"Bagli","bagli_acm":"Merzifon","bagli_adliye":"Gümüşhacıköy","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Midyat","tur":"ACM","bagli_acm":"Midyat"},{"mahal":"Dargeçit","tur":"Mulhakat","bagli_acm":"Midyat"},{"mahal":"Gercüş","tur":"Mulhakat","bagli_acm":"Midyat"},{"mahal":"Milas","tur":"ACM","bagli_acm":"Milas"},{"mahal":"Muğla","tur":"ACM","bagli_acm":"Muğla"},{"mahal":"Datça","tur":"Mulhakat","bagli_acm":"Muğla"},{"mahal":"Köyceğiz","tur":"Mulhakat","bagli_acm":"Muğla"},{"mahal":"Marmaris","tur":"Mulhakat","bagli_acm":"Muğla"},{"mahal":"Yatağan","tur":"Mulhakat","bagli_acm":"Muğla"},{"mahal":"Kavaklıdere","tur":"Bagli","bagli_acm":"Muğla","bagli_adliye":"Yatağan","alt_durum":"Birleştirildi"},{"mahal":"Menteşe","tur":"Bagli","bagli_acm":"Muğla","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Ula","tur":"Bagli","bagli_acm":"Muğla","alt_durum":"Birleştirildi"},{"mahal":"Mustafakemalpaşa","tur":"ACM","bagli_acm":"Mustafakemalpaşa"},{"mahal":"Karacabey","tur":"Mulhakat","bagli_acm":"Mustafakemalpaşa"},{"mahal":"Muş","tur":"ACM","bagli_acm":"Muş"},{"mahal":"Varto","tur":"Mulhakat","bagli_acm":"Muş"},{"mahal":"Hasköy","tur":"Bagli","bagli_acm":"Muş","alt_durum":"Birleştirildi"},{"mahal":"Korkut","tur":"Bagli","bagli_acm":"Muş","alt_durum":"Birleştirildi"},{"mahal":"Nazilli","tur":"ACM","bagli_acm":"Nazilli"},{"mahal":"Bozdoğan","tur":"Mulhakat","bagli_acm":"Nazilli"},{"mahal":"Karacasu","tur":"Mulhakat","bagli_acm":"Nazilli"},{"mahal":"Buharkent","tur":"Bagli","bagli_acm":"Nazilli","alt_durum":"Birleştirildi"},{"mahal":"Kuyucak","tur":"Bagli","bagli_acm":"Nazilli","alt_durum":"Birleştirildi"},{"mahal":"Sultanhisar","tur":"Bagli","bagli_acm":"Nazilli","alt_durum":"Birleştirildi"},{"mahal":"Yenipazar (Aydın)","tur":"Bagli","bagli_acm":"Nazilli","alt_durum":"Birleştirildi"},{"mahal":"Nevşehir","tur":"ACM","bagli_acm":"Nevşehir"},{"mahal":"Avanos","tur":"Mulhakat","bagli_acm":"Nevşehir"},{"mahal":"Derinkuyu","tur":"Mulhakat","bagli_acm":"Nevşehir"},{"mahal":"Gülşehir","tur":"Mulhakat","bagli_acm":"Nevşehir"},{"mahal":"Hacıbektaş","tur":"Mulhakat","bagli_acm":"Nevşehir"},{"mahal":"Kozaklı","tur":"Mulhakat","bagli_acm":"Nevşehir"},{"mahal":"Ürgüp","tur":"Mulhakat","bagli_acm":"Nevşehir"},{"mahal":"Acıgöl","tur":"Bagli","bagli_acm":"Nevşehir","alt_durum":"Birleştirildi"},{"mahal":"Niğde","tur":"ACM","bagli_acm":"Niğde"},{"mahal":"Bor","tur":"Mulhakat","bagli_acm":"Niğde"},{"mahal":"Çamardı","tur":"Mulhakat","bagli_acm":"Niğde"},{"mahal":"Çiftlik","tur":"Mulhakat","bagli_acm":"Niğde"},{"mahal":"Ulukışla","tur":"Mulhakat","bagli_acm":"Niğde"},{"mahal":"Altunhisar","tur":"Bagli","bagli_acm":"Niğde","bagli_adliye":"Bor","alt_durum":"Birleştirildi"},{"mahal":"Nizip","tur":"ACM","bagli_acm":"Nizip"},{"mahal":"Karkamış","tur":"Bagli","bagli_acm":"Nizip","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Oltu","tur":"ACM","bagli_acm":"Oltu"},{"mahal":"Şenkaya","tur":"Mulhakat","bagli_acm":"Oltu"},{"mahal":"Narman","tur":"Bagli","bagli_acm":"Oltu","alt_durum":"Birleştirildi"},{"mahal":"Olur","tur":"Bagli","bagli_acm":"Oltu","alt_durum":"Birleştirildi"},{"mahal":"Ordu","tur":"ACM","bagli_acm":"Ordu"},{"mahal":"Gölköy","tur":"Mulhakat","bagli_acm":"Ordu"},{"mahal":"Gürgentepe","tur":"Mulhakat","bagli_acm":"Ordu"},{"mahal":"Mesudiye","tur":"Mulhakat","bagli_acm":"Ordu"},{"mahal":"Perşembe","tur":"Mulhakat","bagli_acm":"Ordu"},{"mahal":"Altınordu","tur":"Bagli","bagli_acm":"Ordu","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Gülyalı","tur":"Bagli","bagli_acm":"Ordu","alt_durum":"Birleştirildi"},{"mahal":"Kabadüz","tur":"Bagli","bagli_acm":"Ordu","alt_durum":"Birleştirildi"},{"mahal":"Ulubey (Ordu)","tur":"Bagli","bagli_acm":"Ordu","alt_durum":"Birleştirildi"},{"mahal":"Osmaniye","tur":"ACM","bagli_acm":"Osmaniye"},{"mahal":"Bahçe","tur":"Mulhakat","bagli_acm":"Osmaniye"},{"mahal":"Düziçi","tur":"Mulhakat","bagli_acm":"Osmaniye"},{"mahal":"Hasanbeyli","tur":"Bagli","bagli_acm":"Osmaniye","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Toprakkale","tur":"Bagli","bagli_acm":"Osmaniye","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Ödemiş","tur":"ACM","bagli_acm":"Ödemiş"},{"mahal":"Bayındır","tur":"Mulhakat","bagli_acm":"Ödemiş"},{"mahal":"Kiraz","tur":"Mulhakat","bagli_acm":"Ödemiş"},{"mahal":"Tire","tur":"Mulhakat","bagli_acm":"Ödemiş"},{"mahal":"Beydağ","tur":"Bagli","bagli_acm":"Ödemiş","alt_durum":"Birleştirildi"},{"mahal":"Patnos","tur":"ACM","bagli_acm":"Patnos"},{"mahal":"Bulanık","tur":"Mulhakat","bagli_acm":"Patnos"},{"mahal":"Malazgirt","tur":"Mulhakat","bagli_acm":"Patnos"},{"mahal":"Tutak","tur":"Mulhakat","bagli_acm":"Patnos"},{"mahal":"Polatlı","tur":"ACM","bagli_acm":"Polatlı"},{"mahal":"Reyhanlı","tur":"ACM","bagli_acm":"Reyhanlı"},{"mahal":"Kumlu","tur":"Bagli","bagli_acm":"Reyhanlı","alt_durum":"Birleştirildi"},{"mahal":"Rize","tur":"ACM","bagli_acm":"Rize"},{"mahal":"Çayeli","tur":"Mulhakat","bagli_acm":"Rize"},{"mahal":"Kalkandere","tur":"Mulhakat","bagli_acm":"Rize"},{"mahal":"Pazar","tur":"Mulhakat","bagli_acm":"Rize"},{"mahal":"Ardeşen","tur":"Bagli","bagli_acm":"Rize","bagli_adliye":"Pazar","alt_durum":"Birleştirildi"},{"mahal":"Çamlıhemşin","tur":"Bagli","bagli_acm":"Rize","bagli_adliye":"Pazar","alt_durum":"Birleştirildi"},{"mahal":"Derepazarı","tur":"Bagli","bagli_acm":"Rize","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Fındıklı","tur":"Bagli","bagli_acm":"Rize","bagli_adliye":"Pazar","alt_durum":"Birleştirildi"},{"mahal":"Güneysu","tur":"Bagli","bagli_acm":"Rize","alt_durum":"Birleştirildi"},{"mahal":"Hemşin","tur":"Bagli","bagli_acm":"Rize","bagli_adliye":"Pazar","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"İkizdere","tur":"Bagli","bagli_acm":"Rize","bagli_adliye":"Kalkandere","alt_durum":"Birleştirildi"},{"mahal":"İyidere","tur":"Bagli","bagli_acm":"Rize","alt_durum":"Birleştirildi"},{"mahal":"Sakarya","tur":"ACM","bagli_acm":"Sakarya"},{"mahal":"Akyazı","tur":"Mulhakat","bagli_acm":"Sakarya"},{"mahal":"Ferizli","tur":"Mulhakat","bagli_acm":"Sakarya"},{"mahal":"Geyve","tur":"Mulhakat","bagli_acm":"Sakarya"},{"mahal":"Hendek","tur":"Mulhakat","bagli_acm":"Sakarya"},{"mahal":"Karasu","tur":"Mulhakat","bagli_acm":"Sakarya"},{"mahal":"Kaynarca","tur":"Mulhakat","bagli_acm":"Sakarya"},{"mahal":"Kocaali","tur":"Mulhakat","bagli_acm":"Sakarya"},{"mahal":"Pamukova","tur":"Mulhakat","bagli_acm":"Sakarya"},{"mahal":"Sapanca","tur":"Mulhakat","bagli_acm":"Sakarya"},{"mahal":"Adapazarı","tur":"Bagli","bagli_acm":"Sakarya","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Arifiye","tur":"Bagli","bagli_acm":"Sakarya","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Erenler","tur":"Bagli","bagli_acm":"Sakarya","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Karapürçek","tur":"Bagli","bagli_acm":"Sakarya","bagli_adliye":"Akyazı","alt_durum":"Birleştirildi"},{"mahal":"Serdivan","tur":"Bagli","bagli_acm":"Sakarya","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Söğütlü","tur":"Bagli","bagli_acm":"Sakarya","alt_durum":"Birleştirildi"},{"mahal":"Taraklı","tur":"Bagli","bagli_acm":"Sakarya","bagli_adliye":"Geyve","alt_durum":"Birleştirildi"},{"mahal":"Salihli","tur":"ACM","bagli_acm":"Salihli"},{"mahal":"Demirci","tur":"Mulhakat","bagli_acm":"Salihli"},{"mahal":"Kula","tur":"Mulhakat","bagli_acm":"Salihli"},{"mahal":"Selendi","tur":"Mulhakat","bagli_acm":"Salihli"},{"mahal":"Köprübaşı (Salihli)","tur":"Bagli","bagli_acm":"Salihli","alt_durum":"Birleştirildi"},{"mahal":"Samsun","tur":"ACM","bagli_acm":"Samsun"},{"mahal":"Kavak","tur":"Mulhakat","bagli_acm":"Samsun"},{"mahal":"Asarcık","tur":"Bagli","bagli_acm":"Samsun","bagli_adliye":"Kavak","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Atakum","tur":"Bagli","bagli_acm":"Samsun","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Canik","tur":"Bagli","bagli_acm":"Samsun","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"İlkadım","tur":"Bagli","bagli_acm":"Samsun","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Tekkeköy","tur":"Bagli","bagli_acm":"Samsun","alt_durum":"Birleştirildi"},{"mahal":"Seydişehir","tur":"ACM","bagli_acm":"Seydişehir"},{"mahal":"Bozkır","tur":"Mulhakat","bagli_acm":"Seydişehir"},{"mahal":"Ahırlı","tur":"Bagli","bagli_acm":"Seydişehir","bagli_adliye":"Bozkır","alt_durum":"Birleştirildi"},{"mahal":"Yalıhüyük","tur":"Bagli","bagli_acm":"Seydişehir","alt_durum":"Birleştirildi"},{"mahal":"Siirt","tur":"ACM","bagli_acm":"Siirt"},{"mahal":"Baykan","tur":"Mulhakat","bagli_acm":"Siirt"},{"mahal":"Eruh","tur":"Mulhakat","bagli_acm":"Siirt"},{"mahal":"Kurtalan","tur":"Mulhakat","bagli_acm":"Siirt"},{"mahal":"Pervari","tur":"Mulhakat","bagli_acm":"Siirt"},{"mahal":"Şirvan","tur":"Mulhakat","bagli_acm":"Siirt"},{"mahal":"Tillo","tur":"Bagli","bagli_acm":"Siirt","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Silifke","tur":"ACM","bagli_acm":"Silifke"},{"mahal":"Gülnar","tur":"Mulhakat","bagli_acm":"Silifke"},{"mahal":"Mut","tur":"Mulhakat","bagli_acm":"Silifke"},{"mahal":"Silivri","tur":"ACM","bagli_acm":"Silivri"},{"mahal":"Çatalca","tur":"Mulhakat","bagli_acm":"Silivri"},{"mahal":"Sinop","tur":"ACM","bagli_acm":"Sinop"},{"mahal":"Ayancık","tur":"Mulhakat","bagli_acm":"Sinop"},{"mahal":"Gerze","tur":"Mulhakat","bagli_acm":"Sinop"},{"mahal":"Türkeli","tur":"Mulhakat","bagli_acm":"Sinop"},{"mahal":"Dikmen","tur":"Bagli","bagli_acm":"Sinop","bagli_adliye":"Gerze","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Erfelek","tur":"Bagli","bagli_acm":"Sinop","alt_durum":"Birleştirildi"},{"mahal":"Sivas","tur":"ACM","bagli_acm":"Sivas"},{"mahal":"Divriği","tur":"Mulhakat","bagli_acm":"Sivas"},{"mahal":"Gemerek","tur":"Mulhakat","bagli_acm":"Sivas"},{"mahal":"Gürün","tur":"Mulhakat","bagli_acm":"Sivas"},{"mahal":"İmranlı","tur":"Mulhakat","bagli_acm":"Sivas"},{"mahal":"Kangal","tur":"Mulhakat","bagli_acm":"Sivas"},{"mahal":"Şarkışla","tur":"Mulhakat","bagli_acm":"Sivas"},{"mahal":"Yıldızeli","tur":"Mulhakat","bagli_acm":"Sivas"},{"mahal":"Zara","tur":"Mulhakat","bagli_acm":"Sivas"},{"mahal":"Altınyayla (Sivas)","tur":"Bagli","bagli_acm":"Sivas","bagli_adliye":"Şarkışla","alt_durum":"Birleştirildi"},{"mahal":"Doğanşar","tur":"Bagli","bagli_acm":"Sivas","alt_durum":"Birleştirildi"},{"mahal":"Hafik","tur":"Bagli","bagli_acm":"Sivas","alt_durum":"Birleştirildi"},{"mahal":"Ulaş","tur":"Bagli","bagli_acm":"Sivas","alt_durum":"Birleştirildi"},{"mahal":"Siverek","tur":"ACM","bagli_acm":"Siverek"},{"mahal":"Hilvan","tur":"Mulhakat","bagli_acm":"Siverek"},{"mahal":"Soma","tur":"ACM","bagli_acm":"Soma"},{"mahal":"Kırkağaç","tur":"Mulhakat","bagli_acm":"Soma"},{"mahal":"Söke","tur":"ACM","bagli_acm":"Söke"},{"mahal":"Didim","tur":"Mulhakat","bagli_acm":"Söke"},{"mahal":"Kuşadası","tur":"Mulhakat","bagli_acm":"Söke"},{"mahal":"Sungurlu","tur":"ACM","bagli_acm":"Sungurlu"},{"mahal":"Alaca","tur":"Mulhakat","bagli_acm":"Sungurlu"},{"mahal":"Boğazkale","tur":"Bagli","bagli_acm":"Sungurlu","alt_durum":"Birleştirildi"},{"mahal":"Şanlıurfa","tur":"ACM","bagli_acm":"Şanlıurfa"},{"mahal":"Akçakale","tur":"Mulhakat","bagli_acm":"Şanlıurfa"},{"mahal":"Bozova","tur":"Mulhakat","bagli_acm":"Şanlıurfa"},{"mahal":"Harran","tur":"Mulhakat","bagli_acm":"Şanlıurfa"},{"mahal":"Suruç","tur":"Mulhakat","bagli_acm":"Şanlıurfa"},{"mahal":"Eyyübiye","tur":"Bagli","bagli_acm":"Şanlıurfa","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Haliliye","tur":"Bagli","bagli_acm":"Şanlıurfa","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Karaköprü","tur":"Bagli","bagli_acm":"Şanlıurfa","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Şebinkarahisar","tur":"ACM","bagli_acm":"Şebinkarahisar"},{"mahal":"Alucra","tur":"Mulhakat","bagli_acm":"Şebinkarahisar"},{"mahal":"Koyulhisar","tur":"Mulhakat","bagli_acm":"Şebinkarahisar"},{"mahal":"Suşehri","tur":"ACM","bagli_acm":"Suşehri"},{"mahal":"Akıncılar","tur":"Bagli","bagli_acm":"Şebinkarahisar","bagli_adliye":"Suşehri","alt_durum":"Birleştirildi"},{"mahal":"Çamoluk","tur":"Bagli","bagli_acm":"Şebinkarahisar","bagli_adliye":"Alucra","alt_durum":"Birleştirildi"},{"mahal":"Gölova","tur":"Bagli","bagli_acm":"Şebinkarahisar","bagli_adliye":"Suşehri","alt_durum":"Birleştirildi"},{"mahal":"Şırnak","tur":"ACM","bagli_acm":"Şırnak"},{"mahal":"Beytüşşebap","tur":"Mulhakat","bagli_acm":"Şırnak"},{"mahal":"Uludere","tur":"Mulhakat","bagli_acm":"Şırnak"},{"mahal":"Tarsus","tur":"ACM","bagli_acm":"Tarsus"},{"mahal":"Pozantı","tur":"Mulhakat","bagli_acm":"Tarsus"},{"mahal":"Çamlıyayla","tur":"Bagli","bagli_acm":"Tarsus","alt_durum":"Birleştirildi"},{"mahal":"Tatvan","tur":"ACM","bagli_acm":"Tatvan"},{"mahal":"Adilcevaz","tur":"Mulhakat","bagli_acm":"Tatvan"},{"mahal":"Ahlat","tur":"Mulhakat","bagli_acm":"Tatvan"},{"mahal":"Hizan","tur":"Mulhakat","bagli_acm":"Tatvan"},{"mahal":"Tavşanlı","tur":"ACM","bagli_acm":"Tavşanlı"},{"mahal":"Emet","tur":"Mulhakat","bagli_acm":"Kütahya","bagli_adliye":"Tavşanlı"},{"mahal":"Domaniç","tur":"Bagli","bagli_acm":"Tavşanlı","alt_durum":"Birleştirildi"},{"mahal":"Hisarcık","tur":"Bagli","bagli_acm":"Tavşanlı","bagli_adliye":"Emet","alt_durum":"Birleştirildi"},{"mahal":"Tekirdağ","tur":"ACM","bagli_acm":"Tekirdağ"},{"mahal":"Hayrabolu","tur":"Mulhakat","bagli_acm":"Tekirdağ"},{"mahal":"Malkara","tur":"Mulhakat","bagli_acm":"Tekirdağ"},{"mahal":"Muratlı","tur":"Mulhakat","bagli_acm":"Tekirdağ"},{"mahal":"Şarköy","tur":"Mulhakat","bagli_acm":"Tekirdağ"},{"mahal":"Süleymanpaşa","tur":"Bagli","bagli_acm":"Tekirdağ","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Tokat","tur":"ACM","bagli_acm":"Tokat"},{"mahal":"Almus","tur":"Mulhakat","bagli_acm":"Tokat"},{"mahal":"Artova","tur":"Mulhakat","bagli_acm":"Tokat"},{"mahal":"Reşadiye","tur":"Mulhakat","bagli_acm":"Tokat"},{"mahal":"Pazar (Tokat)","tur":"Bagli","bagli_acm":"Tokat","alt_durum":"Birleştirildi"},{"mahal":"Sulusaray","tur":"Bagli","bagli_acm":"Tokat","bagli_adliye":"Artova","alt_durum":"Birleştirildi"},{"mahal":"Yeşilyurt (Tokat)","tur":"Bagli","bagli_acm":"Tokat","bagli_adliye":"Artova","alt_durum":"Birleştirildi"},{"mahal":"Torbalı","tur":"ACM","bagli_acm":"Torbalı"},{"mahal":"Selçuk","tur":"Mulhakat","bagli_acm":"Torbalı"},{"mahal":"Trabzon","tur":"ACM","bagli_acm":"Trabzon"},{"mahal":"Akçaabat","tur":"Mulhakat","bagli_acm":"Trabzon"},{"mahal":"Araklı","tur":"Mulhakat","bagli_acm":"Trabzon"},{"mahal":"Çaykara","tur":"Mulhakat","bagli_acm":"Trabzon"},{"mahal":"Maçka","tur":"Mulhakat","bagli_acm":"Trabzon"},{"mahal":"Of","tur":"Mulhakat","bagli_acm":"Trabzon"},{"mahal":"Sürmene","tur":"Mulhakat","bagli_acm":"Trabzon"},{"mahal":"Tonya","tur":"Mulhakat","bagli_acm":"Trabzon"},{"mahal":"Vakfıkebir","tur":"Mulhakat","bagli_acm":"Trabzon"},{"mahal":"Arsin","tur":"Bagli","bagli_acm":"Trabzon","alt_durum":"Birleştirildi"},{"mahal":"Beşikdüzü","tur":"Bagli","bagli_acm":"Trabzon","bagli_adliye":"Vakfıkebir","alt_durum":"Birleştirildi"},{"mahal":"Çarşıbaşı","tur":"Bagli","bagli_acm":"Trabzon","bagli_adliye":"Vakfıkebir","alt_durum":"Birleştirildi"},{"mahal":"Dernekpazarı","tur":"Bagli","bagli_acm":"Trabzon","bagli_adliye":"Sürmene","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Düzköy","tur":"Bagli","bagli_acm":"Trabzon","bagli_adliye":"Akçaabat","alt_durum":"Birleştirildi"},{"mahal":"Hayrat","tur":"Bagli","bagli_acm":"Trabzon","bagli_adliye":"Of","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Köprübaşı (Trabzon)","tur":"Bagli","bagli_acm":"Trabzon","bagli_adliye":"Sürmene","alt_durum":"Birleştirildi"},{"mahal":"Ortahisar","tur":"Bagli","bagli_acm":"Trabzon","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Şalpazarı","tur":"Bagli","bagli_acm":"Trabzon","bagli_adliye":"Vakfıkebir","alt_durum":"Birleştirildi"},{"mahal":"Yomra","tur":"Bagli","bagli_acm":"Trabzon","alt_durum":"Birleştirildi"},{"mahal":"Tunceli","tur":"ACM","bagli_acm":"Tunceli"},{"mahal":"Hozat","tur":"Mulhakat","bagli_acm":"Tunceli"},{"mahal":"Mazgirt","tur":"Mulhakat","bagli_acm":"Tunceli"},{"mahal":"Nazımiye","tur":"Mulhakat","bagli_acm":"Tunceli"},{"mahal":"Ovacık (Tunceli)","tur":"Mulhakat","bagli_acm":"Tunceli"},{"mahal":"Pertek","tur":"Mulhakat","bagli_acm":"Tunceli"},{"mahal":"Pülümür","tur":"Mulhakat","bagli_acm":"Tunceli"},{"mahal":"Turgutlu","tur":"ACM","bagli_acm":"Turgutlu"},{"mahal":"Ahmetli","tur":"Bagli","bagli_acm":"Turgutlu","alt_durum":"Birleştirildi"},{"mahal":"Uşak","tur":"ACM","bagli_acm":"Uşak"},{"mahal":"Banaz","tur":"Mulhakat","bagli_acm":"Uşak"},{"mahal":"Eşme","tur":"Mulhakat","bagli_acm":"Uşak"},{"mahal":"Simav","tur":"Mulhakat","bagli_acm":"Uşak"},{"mahal":"Sivaslı","tur":"Mulhakat","bagli_acm":"Uşak"},{"mahal":"Karahallı","tur":"Bagli","bagli_acm":"Uşak","bagli_adliye":"Sivaslı","alt_durum":"Birleştirildi"},{"mahal":"Pazarlar","tur":"Bagli","bagli_acm":"Uşak","bagli_adliye":"Simav","alt_durum":"Birleştirildi"},{"mahal":"Ulubey (Uşak)","tur":"Bagli","bagli_acm":"Uşak","alt_durum":"Birleştirildi"},{"mahal":"Ünye","tur":"ACM","bagli_acm":"Ünye"},{"mahal":"Akkuş","tur":"Mulhakat","bagli_acm":"Ünye"},{"mahal":"Çaybaşı","tur":"Bagli","bagli_acm":"Ünye","alt_durum":"Birleştirildi"},{"mahal":"İkizce","tur":"Bagli","bagli_acm":"Ünye","alt_durum":"Birleştirildi"},{"mahal":"Van","tur":"ACM","bagli_acm":"Van"},{"mahal":"Bahçesaray","tur":"Mulhakat","bagli_acm":"Van"},{"mahal":"Başkale","tur":"Mulhakat","bagli_acm":"Van"},{"mahal":"Çatak","tur":"Mulhakat","bagli_acm":"Van"},{"mahal":"Gevaş","tur":"Mulhakat","bagli_acm":"Van"},{"mahal":"Gürpınar","tur":"Mulhakat","bagli_acm":"Van"},{"mahal":"Özalp","tur":"Mulhakat","bagli_acm":"Van"},{"mahal":"Saray (Van)","tur":"Mulhakat","bagli_acm":"Van"},{"mahal":"Edremit (Van)","tur":"Bagli","bagli_acm":"Van","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"İpekyolu","tur":"Bagli","bagli_acm":"Van","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Tuşba","tur":"Bagli","bagli_acm":"Van","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Vezirköprü","tur":"ACM","bagli_acm":"Vezirköprü"},{"mahal":"Havza","tur":"Mulhakat","bagli_acm":"Vezirköprü"},{"mahal":"Ladik","tur":"Mulhakat","bagli_acm":"Vezirköprü"},{"mahal":"Viranşehir","tur":"ACM","bagli_acm":"Viranşehir"},{"mahal":"Ceylanpınar","tur":"Mulhakat","bagli_acm":"Viranşehir"},{"mahal":"Yalova","tur":"ACM","bagli_acm":"Yalova"},{"mahal":"Armutlu","tur":"Mulhakat","bagli_acm":"Yalova"},{"mahal":"Altınova","tur":"Bagli","bagli_acm":"Yalova","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Çınarcık","tur":"Bagli","bagli_acm":"Yalova","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Çiftlikköy","tur":"Bagli","bagli_acm":"Yalova","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Termal","tur":"Bagli","bagli_acm":"Yalova","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Yalvaç","tur":"ACM","bagli_acm":"Yalvaç"},{"mahal":"Şarkikaraağaç","tur":"Mulhakat","bagli_acm":"Yalvaç"},{"mahal":"Gelendost","tur":"Bagli","bagli_acm":"Yalvaç","alt_durum":"Birleştirildi"},{"mahal":"Yenişarbademli","tur":"Bagli","bagli_acm":"Yalvaç","bagli_adliye":"Şarkikaraağaç","alt_durum":"Birleştirildi"},{"mahal":"Yozgat","tur":"ACM","bagli_acm":"Yozgat"},{"mahal":"Akdağmadeni","tur":"Mulhakat","bagli_acm":"Yozgat"},{"mahal":"Çekerek","tur":"Mulhakat","bagli_acm":"Yozgat"},{"mahal":"Sorgun","tur":"Mulhakat","bagli_acm":"Yozgat"},{"mahal":"Şefaatli","tur":"Mulhakat","bagli_acm":"Yozgat"},{"mahal":"Yerköy","tur":"Mulhakat","bagli_acm":"Yozgat"},{"mahal":"Aydıncık (Yozgat)","tur":"Bagli","bagli_acm":"Yozgat","bagli_adliye":"Çekerek","alt_durum":"Birleştirildi"},{"mahal":"Kadışehri","tur":"Bagli","bagli_acm":"Yozgat","bagli_adliye":"Çekerek","alt_durum":"Birleştirildi"},{"mahal":"Saraykent","tur":"Bagli","bagli_acm":"Yozgat","bagli_adliye":"Akdağmadeni","alt_durum":"Birleştirildi"},{"mahal":"Yüksekova","tur":"ACM","bagli_acm":"Yüksekova"},{"mahal":"Şemdinli","tur":"Mulhakat","bagli_acm":"Yüksekova"},{"mahal":"Derecik","tur":"Bagli","bagli_acm":"Yüksekova","bagli_adliye":"Şemdinli","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Zile","tur":"ACM","bagli_acm":"Zile"},{"mahal":"Turhal","tur":"Mulhakat","bagli_acm":"Zile"},{"mahal":"Zonguldak","tur":"ACM","bagli_acm":"Zonguldak"},{"mahal":"Çaycuma","tur":"Mulhakat","bagli_acm":"Zonguldak"},{"mahal":"Devrek","tur":"Mulhakat","bagli_acm":"Zonguldak"},{"mahal":"Gökçebey","tur":"Mulhakat","bagli_acm":"Zonguldak"},{"mahal":"Kilimli","tur":"Bagli","bagli_acm":"Zonguldak","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Kozlu","tur":"Bagli","bagli_acm":"Zonguldak","alt_durum":"Teşkilat Kurulmadı"},{"mahal":"Büyükçekmece","tur":"ACM","bagli_acm":"Büyükçekmece","bagli_adliye":"Büyükçekmece"},{"mahal":"Esenyurt","tur":"Bagli","bagli_acm":"Büyükçekmece","bagli_adliye":"Büyükçekmece"},{"mahal":"Beylikdüzü","tur":"Bagli","bagli_acm":"Büyükçekmece","bagli_adliye":"Büyükçekmece"}];
+            // Yayın sürümü: kişi bilgisi ve yönetim blokları çıkarıldı.
+
+    // --- Yardımcılar ---
+    const typeInfo = {
+      ACM: { label: "ACM (Merkez)", badge: "badge-acm", icon: "🏛️", cls: "acm" },
+      Mulhakat: { label: "Mülhakat", badge: "badge-mulhakat", icon: "🏢", cls: "mulhakat" },
+      Bagli: { label: "ACM Bağlı", badge: "badge-bagli", icon: "📌", cls: "bagli" },
+    };
+
+    function normTR(str) {
+      return (str || "")
+        .toString()
+        .trim()
+        .toLowerCase()
+        .replace(/İ/g, "i").replace(/I/g, "i")
+        .replace(/ç/g, "c").replace(/ğ/g, "g").replace(/ı/g, "i")
+        .replace(/ö/g, "o").replace(/ş/g, "s").replace(/ü/g, "u")
+        .replace(/[’'`´]/g, "")
+        .replace(/\s+/g, " ")
+        .replace(/[^a-z0-9()\s.-]/g, "");
+    }
+
+    mahaller.forEach(m => {
+      m._norm = normTR(m.mahal);
+      m._acmNorm = normTR(m.bagli_acm);
+    });
+
+    
+    // --- İstatistikler (otomatik) ---
+    const stats = mahaller.reduce((acc, m) => {
+      acc.total++;
+      acc[m.tur] = (acc[m.tur] || 0) + 1;
+      if (m.tur === "Bagli" && m.alt_durum) {
+        acc.bagliDet[m.alt_durum] = (acc.bagliDet[m.alt_durum] || 0) + 1;
+      }
+      return acc;
+    }, { total: 0, ACM: 0, Mulhakat: 0, Bagli: 0, bagliDet: {} });
+
+    const statAcmEl = document.getElementById("statAcm");
+    const statMulhakatEl = document.getElementById("statMulhakat");
+    const statBagliEl = document.getElementById("statBagli");
+    const statTotalEl = document.getElementById("statTotal");
+
+    if (statAcmEl) statAcmEl.textContent = stats.ACM;
+    if (statMulhakatEl) statMulhakatEl.textContent = stats.Mulhakat;
+    if (statBagliEl) statBagliEl.textContent = stats.Bagli;
+    if (statTotalEl) statTotalEl.textContent = stats.total;
+const searchInput = document.getElementById("searchInput");
+    const clearBtn = document.getElementById("clearBtn");
+    const autocompleteList = document.getElementById("autocompleteList");
+
+    const placeholder = document.getElementById("placeholder");
+    const resultCard = document.getElementById("resultCard");
+    const resultIcon = document.getElementById("resultIcon");
+    const resultMahal = document.getElementById("resultMahal");
+    const resultType = document.getElementById("resultType");
+    const resultAcm = document.getElementById("resultAcm");
+    const adliyeRow = document.getElementById("adliyeRow");
+    const resultAdliye = document.getElementById("resultAdliye");
+
+const resultDesc = document.getElementById("resultDesc");
+    const sameAcmRow = document.getElementById("sameAcmRow");
+    const resultLinked = document.getElementById("resultLinked");
+    const resultLinkedMeta = document.getElementById("resultLinkedMeta");
+
+    let activeIndex = -1;
+    let currentSuggestions = [];
+
+    function hideAutocomplete() {
+      autocompleteList.style.display = "none";
+      autocompleteList.innerHTML = "";
+      activeIndex = -1;
+      currentSuggestions = [];
+    }
+
+    function showAutocomplete(items) {
+      autocompleteList.innerHTML = "";
+      if (!items.length) {
+        hideAutocomplete();
+        return;
+      }
+      items.forEach((item, idx) => {
+        const info = typeInfo[item.tur] || typeInfo.Bagli;
+
+        const el = document.createElement("div");
+        el.className = "autocomplete-item";
+        el.setAttribute("role", "option");
+        el.dataset.index = String(idx);
+
+        const left = document.createElement("div");
+        left.className = "autocomplete-main";
+
+        const title = document.createElement("div");
+        title.className = "autocomplete-title";
+        title.textContent = item.mahal;
+
+        const sub = document.createElement("div");
+        sub.className = "autocomplete-sub";
+        sub.textContent = "Bağlı ACM: " + item.bagli_acm;
+
+        left.appendChild(title);
+        left.appendChild(sub);
+
+        const badge = document.createElement("span");
+        badge.className = "autocomplete-badge " + info.badge;
+        badge.textContent = info.label;
+
+        el.appendChild(left);
+        el.appendChild(badge);
+
+        el.addEventListener("mousedown", (e) => {
+          e.preventDefault();
+          selectItem(item);
+        });
+
+        autocompleteList.appendChild(el);
+      });
+      autocompleteList.style.display = "block";
+    }
+
+    function typePriority(t) {
+      if (t === "ACM") return 0;
+      if (t === "Mulhakat") return 1;
+      return 2;
+    }
+
+    function getSuggestions(queryRaw) {
+      const q = normTR(queryRaw);
+      if (!q) return [];
+      const starts = [];
+      const contains = [];
+
+      for (const m of mahaller) {
+        if (m._norm.startsWith(q)) starts.push(m);
+        else if (m._norm.includes(q)) contains.push(m);
+      }
+
+      const sorter = (a,b) => {
+        const pa = typePriority(a.tur);
+        const pb = typePriority(b.tur);
+        if (pa !== pb) return pa - pb;
+        return a.mahal.localeCompare(b.mahal, "tr");
+      };
+
+      starts.sort(sorter);
+      contains.sort(sorter);
+
+      return starts.concat(contains).slice(0, 12);
+    }
+
+    function setActive(idx) {
+      const children = Array.from(autocompleteList.children);
+      children.forEach(c => c.classList.remove("active"));
+      if (idx >= 0 && idx < children.length) {
+        children[idx].classList.add("active");
+        children[idx].scrollIntoView({ block: "nearest" });
+        activeIndex = idx;
+      } else {
+        activeIndex = -1;
+      }
+    }
+
+    function selectItem(item) {
+      searchInput.value = item.mahal;
+      clearBtn.style.display = searchInput.value ? "block" : "none";
+      hideAutocomplete();
+      renderResult(item);
+    }
+
+    function renderResult(item) {
+      const info = typeInfo[item.tur] || typeInfo.Bagli;
+
+      placeholder.style.display = "none";
+      resultCard.classList.add("show");
+
+      resultIcon.className = "result-icon " + info.cls;
+      resultIcon.textContent = info.icon;
+
+      resultMahal.textContent = item.mahal;
+
+      resultType.className = "result-type " + info.cls;
+      resultType.textContent = info.label;
+
+      resultAcm.textContent = item.bagli_acm;
+
+      if (item.bagli_adliye && item.bagli_adliye !== item.bagli_acm) {
+        resultAdliye.textContent = item.bagli_adliye;
+        adliyeRow.style.display = "flex";
+      } else {
+        adliyeRow.style.display = "none";
+      }
+      if (item.tur === "ACM") {
+        resultDesc.textContent = "Bu mahal bir Adli Yargı Çevresi Merkezi (ACM) merkezidir.";
+      } else if (item.tur === "Mulhakat") {
+        resultDesc.textContent = "Bu mahal, " + item.bagli_acm + " ACM'ye bağlı mülhakat Cumhuriyet Başsavcılığıdır.";
+      } else {
+        const alt = item.alt_durum ? (" (Durum: " + item.alt_durum + ")") : "";
+        resultDesc.textContent = "Bu mahal, ayrı teşkilatı olmayan ve " + item.bagli_acm + " ACM'ye bağlı bir birimdir" + alt + ".";
+      }
+
+
+      const siblings = mahaller
+        .filter(m => m.bagli_acm === item.bagli_acm && m.mahal !== item.mahal)
+        .sort((a,b) => {
+          const pa = typePriority(a.tur);
+          const pb = typePriority(b.tur);
+          if (pa !== pb) return pa - pb;
+          return a.mahal.localeCompare(b.mahal, "tr");
+        });
+
+      if (siblings.length) {
+        const showMax = 18;
+        const shown = siblings.slice(0, showMax);
+        const extra = siblings.length - shown.length;
+
+        let text = shown.map(m => m.mahal).join(", ");
+        if (extra > 0) text += " … (+" + extra + ")";
+        resultLinked.textContent = text;
+
+        const c = siblings.reduce((acc, m) => {
+          acc[m.tur] = (acc[m.tur] || 0) + 1;
+          return acc;
+        }, {});
+
+        const metaParts = [];
+        if (c.Mulhakat) metaParts.push("Mülhakat: " + c.Mulhakat);
+        if (c.Bagli) metaParts.push("ACM Bağlı: " + c.Bagli);
+        if (c.ACM) metaParts.push("ACM: " + c.ACM);
+
+        resultLinkedMeta.textContent = metaParts.length ? ("Dağılım: " + metaParts.join(" · ")) : "";
+        sameAcmRow.style.display = "flex";
+      } else {
+        sameAcmRow.style.display = "none";
+      }
+    }
+
+    function resetResult() {
+      resultCard.classList.remove("show");
+      placeholder.style.display = "block";
+      sameAcmRow.style.display = "none";
+      adliyeRow.style.display = "none";
+}
+
+
+    searchInput.addEventListener("input", () => {
+      const q = searchInput.value;
+      clearBtn.style.display = q ? "block" : "none";
+
+      const suggestions = getSuggestions(q);
+      currentSuggestions = suggestions;
+      showAutocomplete(suggestions);
+
+      if (!q) {
+        hideAutocomplete();
+        resetResult();
+      }
+    });
+
+    searchInput.addEventListener("keydown", (e) => {
+      const items = currentSuggestions;
+      if (!items.length && (e.key === "ArrowDown" || e.key === "ArrowUp")) return;
+
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        const next = Math.min(activeIndex + 1, items.length - 1);
+        setActive(next);
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        const prev = Math.max(activeIndex - 1, 0);
+        setActive(prev);
+      } else if (e.key === "Enter") {
+        if (activeIndex >= 0 && activeIndex < items.length) {
+          e.preventDefault();
+          selectItem(items[activeIndex]);
+        } else {
+          const qn = normTR(searchInput.value);
+          if (!qn) return;
+          const exact = mahaller.find(m => m._norm === qn);
+          if (exact) {
+            selectItem(exact);
+          }
+        }
+      } else if (e.key === "Escape") {
+        hideAutocomplete();
+      }
+    });
+
+    clearBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      clearBtn.style.display = "none";
+      hideAutocomplete();
+      resetResult();
+      searchInput.focus();
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".search-container")) {
+        hideAutocomplete();
+      }
+    });
+
+
+    // --- Alt Kutucuklardan Listeleme (Açılır Pencere) ---
+    const statsModalOverlay = document.getElementById("statsModalOverlay");
+    const statsModalTitle = document.getElementById("statsModalTitle");
+    const statsModalSub = document.getElementById("statsModalSub");
+    const statsModalList = document.getElementById("statsModalList");
+    const statsModalClose = document.getElementById("statsModalClose");
+
+    function openStatsModal(key) {
+      if (!statsModalOverlay || !statsModalTitle || !statsModalList) return;
+
+      // BAM sekmesi: 17 BAM merkezinin bağlı illerini gruplu göster
+      if (key === "BAM_IL") {
+        const title = "Toplam İl · 81 İl";
+        const sub = "17 BAM merkezine bağlı iller, BAM merkezi bazında aşağıda listelenmiştir.";
+
+        statsModalTitle.textContent = title;
+        if (statsModalSub) statsModalSub.textContent = sub;
+        statsModalList.innerHTML = "";
+
+        // Merkez iller
+        var centers = [];
+        for (var bi = 0; bi < bamIller.length; bi++) {
+          if (bamIller[bi].bam_merkezi_mi) centers.push(bamIller[bi].il);
+        }
+        try { centers.sort(function(a,b){ return a.localeCompare(b, "tr", { sensitivity: "base" }); }); } catch(e) {}
+
+        function getLinked(merkez) {
+          var linked = [];
+          for (var j = 0; j < bamIller.length; j++) {
+            var it = bamIller[j];
+            if (it && it.il && it.bam_merkezi === merkez && !it.bam_merkezi_mi) linked.push(it.il);
+          }
+          try { linked.sort(function(a,b){ return a.localeCompare(b, "tr", { sensitivity: "base" }); }); } catch(e) {}
+          return linked;
+        }
+
+        for (var ci = 0; ci < centers.length; ci++) {
+          var c = centers[ci];
+          var linked = getLinked(c);
+
+          var block = document.createElement("div");
+          block.className = "bam-group";
+
+          var t = document.createElement("div");
+          t.className = "bam-group-title";
+          t.textContent = c + " BAM Merkez İli (" + linked.length + ")";
+
+          var l = document.createElement("div");
+          l.className = "bam-group-list";
+          l.textContent = linked.join(", ");
+
+          block.appendChild(t);
+          block.appendChild(l);
+          statsModalList.appendChild(block);
+        }
+
+        statsModalOverlay.style.display = "flex";
+        statsModalOverlay.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+        setTimeout(function() {
+          if (statsModalClose && statsModalClose.focus) statsModalClose.focus();
+        }, 20);
+        return;
+      }
+
+      // BİM sekmesi: 12 BİM merkezinin bağlı illerini gruplu göster
+      if (key === "BIM_IL") {
+        const title = "Toplam İl · 81 İl";
+        const sub = "12 BİM merkezine bağlı iller, BİM merkezi bazında aşağıda listelenmiştir.";
+
+        statsModalTitle.textContent = title;
+        if (statsModalSub) statsModalSub.textContent = sub;
+        statsModalList.innerHTML = "";
+
+        var bimCenters = [];
+        for (var bci = 0; bci < bimIller.length; bci++) {
+          if (bimIller[bci].bim_merkezi_mi) bimCenters.push(bimIller[bci].il);
+        }
+        try { bimCenters.sort(function(a,b){ return a.localeCompare(b, "tr", { sensitivity: "base" }); }); } catch(e) {}
+
+        function getBimLinked(merkez) {
+          var linked = [];
+          for (var bj = 0; bj < bimIller.length; bj++) {
+            var bit = bimIller[bj];
+            if (bit && bit.il && bit.bim_merkezi === merkez && !bit.bim_merkezi_mi) linked.push(bit.il);
+          }
+          try { linked.sort(function(a,b){ return a.localeCompare(b, "tr", { sensitivity: "base" }); }); } catch(e) {}
+          return linked;
+        }
+
+        for (var bci2 = 0; bci2 < bimCenters.length; bci2++) {
+          var bc = bimCenters[bci2];
+          var blinked = getBimLinked(bc);
+
+          var bblock = document.createElement("div");
+          bblock.className = "bam-group";
+
+          var bt = document.createElement("div");
+          bt.className = "bam-group-title";
+          bt.textContent = bc + " BİM Merkez İli (" + blinked.length + ")";
+
+          var bl = document.createElement("div");
+          bl.className = "bam-group-list";
+          bl.textContent = blinked.join(", ");
+
+          bblock.appendChild(bt);
+          bblock.appendChild(bl);
+          statsModalList.appendChild(bblock);
+        }
+
+        statsModalOverlay.style.display = "flex";
+        statsModalOverlay.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+        setTimeout(function() {
+          if (statsModalClose && statsModalClose.focus) statsModalClose.focus();
+        }, 20);
+        return;
+      }
+
+      let list = [];
+      let title = "";
+      let sub = "";
+
+      if (key === "ACM") {
+        list = mahaller.filter(m => m.tur === "ACM");
+        title = "ACM (Merkez) · " + stats.ACM + " Mahal";
+        sub = "Liste sıralıdır. Bir kayda tıklarsanız ACM Sorgu ekranında açılır.";
+      } else if (key === "Mulhakat") {
+        list = mahaller.filter(m => m.tur === "Mulhakat");
+        title = "Mülhakat · " + stats.Mulhakat + " Mahal";
+        sub = "Liste sıralıdır. Bir kayda tıklarsanız ACM Sorgu ekranında açılır.";
+      } else if (key === "Bagli") {
+        list = mahaller.filter(m => m.tur === "Bagli");
+        title = "ACM Bağlı (Birleştirildi) · " + stats.Bagli + " Mahal";
+        const d = stats.bagliDet || {};
+        const parts = [];
+        if (d["Birleştirildi"]) parts.push("Birleştirildi: " + d["Birleştirildi"]);
+        if (d["Teşkilat Kurulmadı"]) parts.push("Teşkilat Kurulmadı: " + d["Teşkilat Kurulmadı"]);
+        if (d["Faal Değil"]) parts.push("Faal Değil: " + d["Faal Değil"]);
+        sub = "Not: Bu toplam, 'Ayrı teşkilatı olmayan' kapsamındadır. " + (parts.length ? ("Dağılım: " + parts.join(" · ")) : "");
+      } else if (key === "TOTAL") {
+        list = mahaller.slice();
+        title = "Toplam Mahal · " + stats.total;
+        sub = "Toplam 1004 kayıt listelenir. Bir kayda tıklarsanız ACM Sorgu ekranında açılır.";
+      } else {
+        return;
+      }
+
+      list = list.sort((a,b) => a.mahal.localeCompare(b.mahal, "tr"));
+
+      statsModalTitle.textContent = title;
+      if (statsModalSub) statsModalSub.textContent = sub || "—";
+
+      statsModalList.innerHTML = "";
+      list.forEach((item, idx) => {
+        const el = document.createElement("div");
+        el.className = "modal-item";
+        el.setAttribute("role", "button");
+        el.setAttribute("tabindex", "0");
+
+        const no = document.createElement("div");
+        no.className = "no";
+        no.textContent = String(idx + 1);
+
+        const txt = document.createElement("div");
+        txt.className = "txt";
+
+        const name = document.createElement("div");
+        name.className = "name";
+        name.textContent = item.mahal;
+
+        const subline = document.createElement("div");
+        subline.className = "sub";
+        if (key === "ACM") {
+          subline.textContent = "ACM (Merkez)";
+        } else if (key === "Mulhakat") {
+          subline.textContent = "Bağlı ACM: " + item.bagli_acm;
+        } else if (key === "Bagli") {
+          const alt = item.alt_durum ? (" · Durum: " + item.alt_durum) : "";
+          const adl = (item.bagli_adliye && item.bagli_adliye !== item.bagli_acm) ? (" · Bağlı Olduğu Adliye: " + item.bagli_adliye) : "";
+          subline.textContent = "Bağlı ACM: " + item.bagli_acm + alt + adl;
+        } else {
+          // TOTAL
+          const t = typeInfo[item.tur] ? typeInfo[item.tur].label : "—";
+          const alt = (item.tur === "Bagli" && item.alt_durum) ? (" · Durum: " + item.alt_durum) : "";
+          subline.textContent = t + " · Bağlı ACM: " + item.bagli_acm + alt;
+        }
+
+        txt.appendChild(name);
+        txt.appendChild(subline);
+
+        el.appendChild(no);
+        el.appendChild(txt);
+
+        function go() {
+          // ACM sekmesini aktif et
+          var btnA = document.getElementById("tabBtnAcm");
+          if (btnA && btnA.click) btnA.click();
+
+          // Seç ve sonucu göster
+          selectItem(item);
+
+          closeStatsModal();
+          // Sonuca kaydır
+          setTimeout(() => {
+            const rc = document.getElementById("resultCard");
+            if (rc && rc.scrollIntoView) rc.scrollIntoView({ behavior: "smooth", block: "start" });
+          }, 80);
+        }
+
+        el.addEventListener("click", go);
+        el.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            go();
+          }
+        });
+
+        statsModalList.appendChild(el);
+      });
+      statsModalOverlay.style.display = "flex";
+      statsModalOverlay.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+      setTimeout(function() {
+        if (statsModalClose && statsModalClose.focus) statsModalClose.focus();
+      }, 20);
+    }
+
+    function closeStatsModal() {
+      if (!statsModalOverlay) return;
+      statsModalOverlay.style.display = "none";
+      document.body.style.overflow = "";
+    }
+
+    if (statsModalClose) statsModalClose.addEventListener("click", closeStatsModal);
+
+    if (statsModalOverlay) {
+      statsModalOverlay.addEventListener("mousedown", (e) => {
+        if (e.target === statsModalOverlay) closeStatsModal();
+      });
+    }
+
+    // Stat kutuları tıklama + klavye
+    const statClickItems = document.querySelectorAll(".stat-item.stat-click[data-stat]");
+    statClickItems.forEach((el) => {
+      el.addEventListener("click", () => openStatsModal(el.getAttribute("data-stat")));
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openStatsModal(el.getAttribute("data-stat"));
+        }
+      });
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeStatsModal();
+    });
+
+  
+    
+    
+    // --- BAM Sekmesi (acm_sorgu_bam_sekmesi) [iOS/Android uyumlu ES5] ---
+    var bamIller = [{"il": "Tekirdağ", "bam_merkezi": "Tekirdağ", "bam_merkezi_mi": true}, {"il": "Kırklareli", "bam_merkezi": "Tekirdağ", "bam_merkezi_mi": false}, {"il": "Edirne", "bam_merkezi": "Tekirdağ", "bam_merkezi_mi": false}, {"il": "Çanakkale", "bam_merkezi": "Tekirdağ", "bam_merkezi_mi": false}, {"il": "İstanbul", "bam_merkezi": "İstanbul", "bam_merkezi_mi": true}, {"il": "Sakarya", "bam_merkezi": "Sakarya", "bam_merkezi_mi": true}, {"il": "Kocaeli", "bam_merkezi": "Sakarya", "bam_merkezi_mi": false}, {"il": "Düzce", "bam_merkezi": "Sakarya", "bam_merkezi_mi": false}, {"il": "Bolu", "bam_merkezi": "Sakarya", "bam_merkezi_mi": false}, {"il": "Bursa", "bam_merkezi": "Bursa", "bam_merkezi_mi": true}, {"il": "Balıkesir", "bam_merkezi": "Bursa", "bam_merkezi_mi": false}, {"il": "Bilecik", "bam_merkezi": "Bursa", "bam_merkezi_mi": false}, {"il": "Kütahya", "bam_merkezi": "Bursa", "bam_merkezi_mi": false}, {"il": "Yalova", "bam_merkezi": "Bursa", "bam_merkezi_mi": false}, {"il": "İzmir", "bam_merkezi": "İzmir", "bam_merkezi_mi": true}, {"il": "Manisa", "bam_merkezi": "İzmir", "bam_merkezi_mi": false}, {"il": "Aydın", "bam_merkezi": "İzmir", "bam_merkezi_mi": false}, {"il": "Denizli", "bam_merkezi": "Denizli", "bam_merkezi_mi": true}, {"il": "Muğla", "bam_merkezi": "Denizli", "bam_merkezi_mi": false}, {"il": "Uşak", "bam_merkezi": "Denizli", "bam_merkezi_mi": false}, {"il": "Antalya", "bam_merkezi": "Antalya", "bam_merkezi_mi": true}, {"il": "Burdur", "bam_merkezi": "Antalya", "bam_merkezi_mi": false}, {"il": "Isparta", "bam_merkezi": "Antalya", "bam_merkezi_mi": false}, {"il": "Konya", "bam_merkezi": "Konya", "bam_merkezi_mi": true}, {"il": "Afyonkarahisar", "bam_merkezi": "Konya", "bam_merkezi_mi": false}, {"il": "Aksaray", "bam_merkezi": "Konya", "bam_merkezi_mi": false}, {"il": "Karaman", "bam_merkezi": "Konya", "bam_merkezi_mi": false}, {"il": "Ankara", "bam_merkezi": "Ankara", "bam_merkezi_mi": true}, {"il": "Eskişehir", "bam_merkezi": "Ankara", "bam_merkezi_mi": false}, {"il": "Çankırı", "bam_merkezi": "Ankara", "bam_merkezi_mi": false}, {"il": "Kırıkkale", "bam_merkezi": "Ankara", "bam_merkezi_mi": false}, {"il": "Zonguldak", "bam_merkezi": "Ankara", "bam_merkezi_mi": false}, {"il": "Bartın", "bam_merkezi": "Ankara", "bam_merkezi_mi": false}, {"il": "Karabük", "bam_merkezi": "Ankara", "bam_merkezi_mi": false}, {"il": "Kastamonu", "bam_merkezi": "Ankara", "bam_merkezi_mi": false}, {"il": "Samsun", "bam_merkezi": "Samsun", "bam_merkezi_mi": true}, {"il": "Sinop", "bam_merkezi": "Samsun", "bam_merkezi_mi": false}, {"il": "Çorum", "bam_merkezi": "Samsun", "bam_merkezi_mi": false}, {"il": "Amasya", "bam_merkezi": "Samsun", "bam_merkezi_mi": false}, {"il": "Tokat", "bam_merkezi": "Samsun", "bam_merkezi_mi": false}, {"il": "Ordu", "bam_merkezi": "Samsun", "bam_merkezi_mi": false}, {"il": "Kayseri", "bam_merkezi": "Kayseri", "bam_merkezi_mi": true}, {"il": "Sivas", "bam_merkezi": "Kayseri", "bam_merkezi_mi": false}, {"il": "Yozgat", "bam_merkezi": "Kayseri", "bam_merkezi_mi": false}, {"il": "Kırşehir", "bam_merkezi": "Kayseri", "bam_merkezi_mi": false}, {"il": "Nevşehir", "bam_merkezi": "Kayseri", "bam_merkezi_mi": false}, {"il": "Niğde", "bam_merkezi": "Kayseri", "bam_merkezi_mi": false}, {"il": "Adana", "bam_merkezi": "Adana", "bam_merkezi_mi": true}, {"il": "Mersin", "bam_merkezi": "Adana", "bam_merkezi_mi": false}, {"il": "Hatay", "bam_merkezi": "Adana", "bam_merkezi_mi": false}, {"il": "Osmaniye", "bam_merkezi": "Adana", "bam_merkezi_mi": false}, {"il": "Gaziantep", "bam_merkezi": "Gaziantep", "bam_merkezi_mi": true}, {"il": "Kahramanmaraş", "bam_merkezi": "Gaziantep", "bam_merkezi_mi": false}, {"il": "Adıyaman", "bam_merkezi": "Malatya", "bam_merkezi_mi": false}, {"il": "Şanlıurfa", "bam_merkezi": "Gaziantep", "bam_merkezi_mi": false}, {"il": "Kilis", "bam_merkezi": "Gaziantep", "bam_merkezi_mi": false}, {"il": "Malatya", "bam_merkezi": "Malatya", "bam_merkezi_mi": true}, {"il": "Trabzon", "bam_merkezi": "Trabzon", "bam_merkezi_mi": true}, {"il": "Rize", "bam_merkezi": "Trabzon", "bam_merkezi_mi": false}, {"il": "Artvin", "bam_merkezi": "Trabzon", "bam_merkezi_mi": false}, {"il": "Giresun", "bam_merkezi": "Trabzon", "bam_merkezi_mi": false}, {"il": "Gümüşhane", "bam_merkezi": "Trabzon", "bam_merkezi_mi": false}, {"il": "Diyarbakır", "bam_merkezi": "Diyarbakır", "bam_merkezi_mi": true}, {"il": "Elazığ", "bam_merkezi": "Malatya", "bam_merkezi_mi": false}, {"il": "Bingöl", "bam_merkezi": "Diyarbakır", "bam_merkezi_mi": false}, {"il": "Batman", "bam_merkezi": "Diyarbakır", "bam_merkezi_mi": false}, {"il": "Mardin", "bam_merkezi": "Diyarbakır", "bam_merkezi_mi": false}, {"il": "Siirt", "bam_merkezi": "Diyarbakır", "bam_merkezi_mi": false}, {"il": "Şırnak", "bam_merkezi": "Diyarbakır", "bam_merkezi_mi": false}, {"il": "Erzurum", "bam_merkezi": "Erzurum", "bam_merkezi_mi": true}, {"il": "Erzincan", "bam_merkezi": "Erzurum", "bam_merkezi_mi": false}, {"il": "Tunceli", "bam_merkezi": "Malatya", "bam_merkezi_mi": false}, {"il": "Bayburt", "bam_merkezi": "Erzurum", "bam_merkezi_mi": false}, {"il": "Kars", "bam_merkezi": "Erzurum", "bam_merkezi_mi": false}, {"il": "Ardahan", "bam_merkezi": "Erzurum", "bam_merkezi_mi": false}, {"il": "Iğdır", "bam_merkezi": "Erzurum", "bam_merkezi_mi": false}, {"il": "Ağrı", "bam_merkezi": "Erzurum", "bam_merkezi_mi": false}, {"il": "Van", "bam_merkezi": "Van", "bam_merkezi_mi": true}, {"il": "Hakkari", "bam_merkezi": "Van", "bam_merkezi_mi": false}, {"il": "Bitlis", "bam_merkezi": "Van", "bam_merkezi_mi": false}, {"il": "Muş", "bam_merkezi": "Van", "bam_merkezi_mi": false}];
+
+    var bimIller = [{"il": "Adana", "bim_merkezi": "Adana", "bim_merkezi_mi": true}, {"il": "Hatay", "bim_merkezi": "Adana", "bim_merkezi_mi": false}, {"il": "Mersin", "bim_merkezi": "Adana", "bim_merkezi_mi": false}, {"il": "Osmaniye", "bim_merkezi": "Adana", "bim_merkezi_mi": false}, {"il": "Ankara", "bim_merkezi": "Ankara", "bim_merkezi_mi": true}, {"il": "Bartın", "bim_merkezi": "Ankara", "bim_merkezi_mi": false}, {"il": "Bolu", "bim_merkezi": "Ankara", "bim_merkezi_mi": false}, {"il": "Çankırı", "bim_merkezi": "Ankara", "bim_merkezi_mi": false}, {"il": "Düzce", "bim_merkezi": "Ankara", "bim_merkezi_mi": false}, {"il": "Karabük", "bim_merkezi": "Ankara", "bim_merkezi_mi": false}, {"il": "Kastamonu", "bim_merkezi": "Ankara", "bim_merkezi_mi": false}, {"il": "Kırıkkale", "bim_merkezi": "Ankara", "bim_merkezi_mi": false}, {"il": "Zonguldak", "bim_merkezi": "Ankara", "bim_merkezi_mi": false}, {"il": "Antalya", "bim_merkezi": "Antalya", "bim_merkezi_mi": true}, {"il": "Burdur", "bim_merkezi": "Antalya", "bim_merkezi_mi": false}, {"il": "Isparta", "bim_merkezi": "Antalya", "bim_merkezi_mi": false}, {"il": "Bursa", "bim_merkezi": "Bursa", "bim_merkezi_mi": true}, {"il": "Balıkesir", "bim_merkezi": "Bursa", "bim_merkezi_mi": false}, {"il": "Bilecik", "bim_merkezi": "Bursa", "bim_merkezi_mi": false}, {"il": "Çanakkale", "bim_merkezi": "Bursa", "bim_merkezi_mi": false}, {"il": "Eskişehir", "bim_merkezi": "Bursa", "bim_merkezi_mi": false}, {"il": "Kütahya", "bim_merkezi": "Bursa", "bim_merkezi_mi": false}, {"il": "Sakarya", "bim_merkezi": "Bursa", "bim_merkezi_mi": false}, {"il": "Yalova", "bim_merkezi": "Bursa", "bim_merkezi_mi": false}, {"il": "Diyarbakır", "bim_merkezi": "Diyarbakır", "bim_merkezi_mi": true}, {"il": "Batman", "bim_merkezi": "Diyarbakır", "bim_merkezi_mi": false}, {"il": "Bingöl", "bim_merkezi": "Diyarbakır", "bim_merkezi_mi": false}, {"il": "Elazığ", "bim_merkezi": "Diyarbakır", "bim_merkezi_mi": false}, {"il": "Mardin", "bim_merkezi": "Diyarbakır", "bim_merkezi_mi": false}, {"il": "Muş", "bim_merkezi": "Diyarbakır", "bim_merkezi_mi": false}, {"il": "Siirt", "bim_merkezi": "Diyarbakır", "bim_merkezi_mi": false}, {"il": "Şırnak", "bim_merkezi": "Diyarbakır", "bim_merkezi_mi": false}, {"il": "Erzurum", "bim_merkezi": "Erzurum", "bim_merkezi_mi": true}, {"il": "Ağrı", "bim_merkezi": "Erzurum", "bim_merkezi_mi": false}, {"il": "Ardahan", "bim_merkezi": "Erzurum", "bim_merkezi_mi": false}, {"il": "Bayburt", "bim_merkezi": "Erzurum", "bim_merkezi_mi": false}, {"il": "Bitlis", "bim_merkezi": "Erzurum", "bim_merkezi_mi": false}, {"il": "Erzincan", "bim_merkezi": "Erzurum", "bim_merkezi_mi": false}, {"il": "Gümüşhane", "bim_merkezi": "Samsun", "bim_merkezi_mi": false}, {"il": "Hakkari", "bim_merkezi": "Erzurum", "bim_merkezi_mi": false}, {"il": "Iğdır", "bim_merkezi": "Erzurum", "bim_merkezi_mi": false}, {"il": "Kars", "bim_merkezi": "Erzurum", "bim_merkezi_mi": false}, {"il": "Tunceli", "bim_merkezi": "Erzurum", "bim_merkezi_mi": false}, {"il": "Van", "bim_merkezi": "Erzurum", "bim_merkezi_mi": false}, {"il": "Gaziantep", "bim_merkezi": "Gaziantep", "bim_merkezi_mi": true}, {"il": "Adıyaman", "bim_merkezi": "Gaziantep", "bim_merkezi_mi": false}, {"il": "Kahramanmaraş", "bim_merkezi": "Gaziantep", "bim_merkezi_mi": false}, {"il": "Kilis", "bim_merkezi": "Gaziantep", "bim_merkezi_mi": false}, {"il": "Malatya", "bim_merkezi": "Gaziantep", "bim_merkezi_mi": false}, {"il": "Şanlıurfa", "bim_merkezi": "Gaziantep", "bim_merkezi_mi": false}, {"il": "İstanbul", "bim_merkezi": "İstanbul", "bim_merkezi_mi": true}, {"il": "Edirne", "bim_merkezi": "İstanbul", "bim_merkezi_mi": false}, {"il": "Kırklareli", "bim_merkezi": "İstanbul", "bim_merkezi_mi": false}, {"il": "Kocaeli", "bim_merkezi": "İstanbul", "bim_merkezi_mi": false}, {"il": "Tekirdağ", "bim_merkezi": "İstanbul", "bim_merkezi_mi": false}, {"il": "İzmir", "bim_merkezi": "İzmir", "bim_merkezi_mi": true}, {"il": "Aydın", "bim_merkezi": "İzmir", "bim_merkezi_mi": false}, {"il": "Denizli", "bim_merkezi": "İzmir", "bim_merkezi_mi": false}, {"il": "Manisa", "bim_merkezi": "İzmir", "bim_merkezi_mi": false}, {"il": "Muğla", "bim_merkezi": "İzmir", "bim_merkezi_mi": false}, {"il": "Uşak", "bim_merkezi": "İzmir", "bim_merkezi_mi": false}, {"il": "Kayseri", "bim_merkezi": "Kayseri", "bim_merkezi_mi": true}, {"il": "Kırşehir", "bim_merkezi": "Kayseri", "bim_merkezi_mi": false}, {"il": "Nevşehir", "bim_merkezi": "Kayseri", "bim_merkezi_mi": false}, {"il": "Sivas", "bim_merkezi": "Kayseri", "bim_merkezi_mi": false}, {"il": "Yozgat", "bim_merkezi": "Kayseri", "bim_merkezi_mi": false}, {"il": "Konya", "bim_merkezi": "Konya", "bim_merkezi_mi": true}, {"il": "Afyonkarahisar", "bim_merkezi": "Konya", "bim_merkezi_mi": false}, {"il": "Aksaray", "bim_merkezi": "Konya", "bim_merkezi_mi": false}, {"il": "Karaman", "bim_merkezi": "Konya", "bim_merkezi_mi": false}, {"il": "Niğde", "bim_merkezi": "Konya", "bim_merkezi_mi": false}, {"il": "Samsun", "bim_merkezi": "Samsun", "bim_merkezi_mi": true}, {"il": "Amasya", "bim_merkezi": "Samsun", "bim_merkezi_mi": false}, {"il": "Artvin", "bim_merkezi": "Samsun", "bim_merkezi_mi": false}, {"il": "Çorum", "bim_merkezi": "Samsun", "bim_merkezi_mi": false}, {"il": "Giresun", "bim_merkezi": "Samsun", "bim_merkezi_mi": false}, {"il": "Ordu", "bim_merkezi": "Samsun", "bim_merkezi_mi": false}, {"il": "Rize", "bim_merkezi": "Samsun", "bim_merkezi_mi": false}, {"il": "Sinop", "bim_merkezi": "Samsun", "bim_merkezi_mi": false}, {"il": "Tokat", "bim_merkezi": "Samsun", "bim_merkezi_mi": false}, {"il": "Trabzon", "bim_merkezi": "Samsun", "bim_merkezi_mi": false}];
+
+    function bamNormTR(s) {
+      s = (s === undefined || s === null) ? "" : String(s);
+      s = s.replace(/^\s+|\s+$/g, "").toLowerCase();
+      s = s.replace(/ç/g,'c').replace(/ğ/g,'g').replace(/ı/g,'i').replace(/ö/g,'o').replace(/ş/g,'s').replace(/ü/g,'u');
+      s = s.replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').replace(/^\s+|\s+$/g,'');
+      return s;
+    }
+
+    function bamStartsWith(hay, needle) {
+      if (!needle) return true;
+      if (!hay) return false;
+      return hay.indexOf(needle) === 0;
+    }
+
+    function bamIncludes(hay, needle) {
+      if (!needle) return true;
+      if (!hay) return false;
+      return hay.indexOf(needle) !== -1;
+    }
+
+    function bamGet(id) { return document.getElementById(id); }
+
+    // Indexler
+    var bamIndexByNorm = {};      // norm(il) -> row
+    var bamByMerkez = {};         // merkez -> [iller]
+    var bamMerkezSet = {};        // merkez -> true
+
+    function bamPrepare() {
+      var i, r, n;
+      for (i = 0; i < bamIller.length; i++) {
+        r = bamIller[i];
+        r._normIl = bamNormTR(r.il);
+        r._normMerkez = bamNormTR(r.bam_merkezi);
+
+        bamMerkezSet[r.bam_merkezi] = true;
+        bamIndexByNorm[r._normIl] = r;
+
+        if (!bamByMerkez[r.bam_merkezi]) bamByMerkez[r.bam_merkezi] = [];
+        bamByMerkez[r.bam_merkezi].push(r.il);
+      }
+      // sort lists
+      for (n in bamByMerkez) {
+        if (bamByMerkez.hasOwnProperty(n)) {
+          bamByMerkez[n].sort(function(a,b) {
+            return String(a).localeCompare(String(b), "tr");
+          });
+        }
+      }
+
+      // Stats
+      var ilSeen = {}, ilCount = 0, merkezCount = 0;
+      for (i = 0; i < bamIller.length; i++) {
+        if (!ilSeen[bamIller[i].il]) {
+          ilSeen[bamIller[i].il] = true;
+          ilCount++;
+        }
+      }
+      for (n in bamMerkezSet) {
+        if (bamMerkezSet.hasOwnProperty(n)) merkezCount++;
+      }
+
+      var ilEl = bamGet("bamStatIl");
+      var merEl = bamGet("bamStatMerkez");
+      if (ilEl) ilEl.textContent = String(ilCount);
+      if (merEl) merEl.textContent = String(merkezCount);
+    }
+
+    function bamHideAutocomplete() {
+      var list = bamGet("bamAutocompleteList");
+      if (list) list.innerHTML = "";
+    }
+
+    function bamShowAutocomplete(items) {
+      var list = bamGet("bamAutocompleteList");
+      if (!list) return;
+      if (!items || !items.length) {
+        list.innerHTML = "";
+        return;
+      }
+
+      var html = "";
+      var i, r, badge;
+      for (i = 0; i < items.length; i++) {
+        r = items[i];
+        badge = r.bam_merkezi_mi
+          ? '<span class="badge badge-acm">BAM Merkez</span>'
+          : '<span class="badge badge-bagli">İl</span>';
+
+        html += ''
+          + '<div class="autocomplete-item" role="option" data-idx="' + i + '">'
+          +   '<div class="item-main">' + r.il + ' ' + badge + '</div>'
+          +   '<div class="item-sub">BAM: <b>' + r.bam_merkezi + '</b></div>'
+          + '</div>';
+      }
+      list.innerHTML = html;
+
+      // bind clicks
+      var nodes = list.querySelectorAll(".autocomplete-item");
+      for (i = 0; i < nodes.length; i++) {
+        (function(ix) {
+          nodes[ix].addEventListener("click", function() {
+            var chosen = items[ix];
+            var input = bamGet("bamSearchInput");
+            if (input) input.value = chosen.il;
+            bamHideAutocomplete();
+            bamRenderResult(chosen);
+          });
+        })(i);
+      }
+    }
+
+    function bamFindSuggestions(q) {
+      var nq = bamNormTR(q);
+      if (!nq) return [];
+      var rows = bamIller; // already has _norm fields
+      var scored = [];
+      var i, r, score;
+
+      for (i = 0; i < rows.length; i++) {
+        r = rows[i];
+        score = -1;
+
+        if (bamStartsWith(r._normIl, nq) || bamStartsWith(r._normMerkez, nq)) score = 0;
+        else if (bamIncludes(r._normIl, nq) || bamIncludes(r._normMerkez, nq)) score = 1;
+
+        if (score !== -1) {
+          scored.push({ r: r, score: score });
+        }
+      }
+
+      scored.sort(function(a,b) {
+        if (a.score !== b.score) return a.score - b.score;
+        var aM = a.r.bam_merkezi_mi ? 0 : 1;
+        var bM = b.r.bam_merkezi_mi ? 0 : 1;
+        if (aM !== bM) return aM - bM;
+        return String(a.r.il).localeCompare(String(b.r.il), "tr");
+      });
+
+      var out = [], seen = {};
+      for (i = 0; i < scored.length && out.length < 12; i++) {
+        r = scored[i].r;
+        if (!seen[r._normIl]) {
+          seen[r._normIl] = true;
+          out.push(r);
+        }
+      }
+      return out;
+    }
+
+    function bamRenderResult(row) {
+      var placeholder = bamGet("bamPlaceholder");
+      var card = bamGet("bamResultCard");
+      if (placeholder) placeholder.style.display = "none";
+      if (card) card.style.display = "block";
+
+      var ilEl = bamGet("bamResultIl");
+      var typeEl = bamGet("bamResultType");
+      var merkezEl = bamGet("bamResultMerkez");
+      var descEl = bamGet("bamResultDesc");
+      var iconEl = bamGet("bamResultIcon");
+      var linkedRow = bamGet("bamLinkedRow");
+      var linkedEl = bamGet("bamResultLinked");
+      var linkedMeta = bamGet("bamResultLinkedMeta");
+
+      if (ilEl) ilEl.textContent = row.il;
+      if (merkezEl) merkezEl.textContent = row.bam_merkezi;
+
+      if (row.bam_merkezi_mi) {
+        if (typeEl) typeEl.textContent = "BAM Merkez İli";
+        if (descEl) descEl.innerHTML = 'Bu il aynı zamanda <b>BAM merkezidir</b>.';
+        if (iconEl) iconEl.textContent = "🏛️";
+
+        // show bağlı iller (merkez hariç)
+        var all = bamByMerkez[row.il] ? bamByMerkez[row.il].slice() : [];
+        var only = [];
+        var i;
+        for (i = 0; i < all.length; i++) {
+          if (all[i] !== row.il) only.push(all[i]);
+        }
+
+        if (linkedRow) linkedRow.style.display = "flex";
+        if (linkedEl) {
+          // İstenen çıktı: Bartın, Çankırı, ... (virgüllü)
+          linkedEl.textContent = only.join(", ");
+        }
+        if (linkedMeta) linkedMeta.textContent = "Toplam Bağlı İl Sayısı: " + only.length;
+      } else {
+        if (typeEl) typeEl.textContent = "İl";
+        if (descEl) descEl.innerHTML = 'Bu il <b>' + row.bam_merkezi + '</b> BAM merkezine bağlıdır.';
+        if (iconEl) iconEl.textContent = "🗂️";
+        if (linkedRow) linkedRow.style.display = "none";
+        if (linkedEl) linkedEl.innerHTML = "";
+        if (linkedMeta) linkedMeta.textContent = "";
+      }
+    }
+
+    function bamClear() {
+      var input = bamGet("bamSearchInput");
+      var placeholder = bamGet("bamPlaceholder");
+      var card = bamGet("bamResultCard");
+      if (input) input.value = "";
+      if (placeholder) placeholder.style.display = "block";
+      if (card) card.style.display = "none";
+      bamHideAutocomplete();
+      if (input) input.focus();
+    }
+
+    // ===== BİM MODÜLÜ =====
+    function bimNormTR(s) {
+      s = (s === undefined || s === null) ? "" : String(s);
+      s = s.replace(/^\s+|\s+$/g, "").toLowerCase();
+      s = s.replace(/ç/g,'c').replace(/ğ/g,'g').replace(/ı/g,'i').replace(/ö/g,'o').replace(/ş/g,'s').replace(/ü/g,'u');
+      s = s.replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').replace(/^\s+|\s+$/g,'');
+      return s;
+    }
+
+    function bimStartsWith(hay, needle) {
+      if (!needle) return true;
+      if (!hay) return false;
+      return hay.indexOf(needle) === 0;
+    }
+
+    function bimIncludes(hay, needle) {
+      if (!needle) return true;
+      if (!hay) return false;
+      return hay.indexOf(needle) !== -1;
+    }
+
+    function bimGet(id) { return document.getElementById(id); }
+
+    var bimIndexByNorm = {};
+    var bimByMerkez = {};
+    var bimMerkezSet = {};
+
+    function bimPrepare() {
+      var i, r, n;
+      for (i = 0; i < bimIller.length; i++) {
+        r = bimIller[i];
+        r._normIl = bimNormTR(r.il);
+        r._normMerkez = bimNormTR(r.bim_merkezi);
+        bimMerkezSet[r.bim_merkezi] = true;
+        bimIndexByNorm[r._normIl] = r;
+        if (!bimByMerkez[r.bim_merkezi]) bimByMerkez[r.bim_merkezi] = [];
+        bimByMerkez[r.bim_merkezi].push(r.il);
+      }
+      for (n in bimByMerkez) {
+        if (bimByMerkez.hasOwnProperty(n)) {
+          bimByMerkez[n].sort(function(a,b) {
+            return String(a).localeCompare(String(b), "tr");
+          });
+        }
+      }
+      var ilSeen = {}, ilCount = 0, merkezCount = 0;
+      for (i = 0; i < bimIller.length; i++) {
+        if (!ilSeen[bimIller[i].il]) { ilSeen[bimIller[i].il] = true; ilCount++; }
+      }
+      for (n in bimMerkezSet) { if (bimMerkezSet.hasOwnProperty(n)) merkezCount++; }
+      var ilEl = bimGet("bimStatIl");
+      if (ilEl) ilEl.textContent = String(ilCount);
+    }
+
+    function bimHideAutocomplete() {
+      var list = bimGet("bimAutocompleteList");
+      if (list) list.innerHTML = "";
+    }
+
+    function bimShowAutocomplete(items) {
+      var list = bimGet("bimAutocompleteList");
+      if (!list) return;
+      if (!items || !items.length) { list.innerHTML = ""; return; }
+      var html = "", i, r, badge;
+      for (i = 0; i < items.length; i++) {
+        r = items[i];
+        badge = r.bim_merkezi_mi
+          ? '<span class="badge badge-acm">BİM Merkez</span>'
+          : '<span class="badge badge-bagli">İl</span>';
+        html += '<div class="autocomplete-item" role="option" data-idx="' + i + '">'
+          + '<div class="item-main">' + r.il + ' ' + badge + '</div>'
+          + '<div class="item-sub">BİM: <b>' + r.bim_merkezi + '</b></div>'
+          + '</div>';
+      }
+      list.innerHTML = html;
+      var nodes = list.querySelectorAll(".autocomplete-item");
+      for (i = 0; i < nodes.length; i++) {
+        (function(ix) {
+          nodes[ix].addEventListener("click", function() {
+            var chosen = items[ix];
+            var input = bimGet("bimSearchInput");
+            if (input) input.value = chosen.il;
+            bimHideAutocomplete();
+            bimRenderResult(chosen);
+          });
+        })(i);
+      }
+    }
+
+    function bimFindSuggestions(q) {
+      var nq = bimNormTR(q);
+      if (!nq) return [];
+      var rows = bimIller;
+      var scored = [], i, r, score;
+      for (i = 0; i < rows.length; i++) {
+        r = rows[i];
+        score = -1;
+        if (bimStartsWith(r._normIl, nq) || bimStartsWith(r._normMerkez, nq)) score = 0;
+        else if (bimIncludes(r._normIl, nq) || bimIncludes(r._normMerkez, nq)) score = 1;
+        if (score !== -1) scored.push({ r: r, score: score });
+      }
+      scored.sort(function(a,b) {
+        if (a.score !== b.score) return a.score - b.score;
+        var aM = a.r.bim_merkezi_mi ? 0 : 1;
+        var bM = b.r.bim_merkezi_mi ? 0 : 1;
+        if (aM !== bM) return aM - bM;
+        return String(a.r.il).localeCompare(String(b.r.il), "tr");
+      });
+      var out = [], seen = {};
+      for (i = 0; i < scored.length && out.length < 12; i++) {
+        r = scored[i].r;
+        if (!seen[r._normIl]) { seen[r._normIl] = true; out.push(r); }
+      }
+      return out;
+    }
+
+    function bimRenderResult(row) {
+      var placeholder = bimGet("bimPlaceholder");
+      var card = bimGet("bimResultCard");
+      if (placeholder) placeholder.style.display = "none";
+      if (card) card.style.display = "block";
+
+      var ilEl = bimGet("bimResultIl");
+      var typeEl = bimGet("bimResultType");
+      var merkezEl = bimGet("bimResultMerkez");
+      var descEl = bimGet("bimResultDesc");
+      var iconEl = bimGet("bimResultIcon");
+      var linkedRow = bimGet("bimLinkedRow");
+      var linkedEl = bimGet("bimResultLinked");
+      var linkedMeta = bimGet("bimResultLinkedMeta");
+
+      if (ilEl) ilEl.textContent = row.il;
+      if (merkezEl) merkezEl.textContent = row.bim_merkezi;
+
+      if (row.bim_merkezi_mi) {
+        if (typeEl) typeEl.textContent = "BİM Merkez İli";
+        if (descEl) descEl.innerHTML = 'Bu il aynı zamanda <b>BİM merkezidir</b>.';
+        if (iconEl) iconEl.textContent = "🏛️";
+        var all = bimByMerkez[row.il] ? bimByMerkez[row.il].slice() : [];
+        var only = [], i;
+        for (i = 0; i < all.length; i++) { if (all[i] !== row.il) only.push(all[i]); }
+        if (linkedRow) linkedRow.style.display = "flex";
+        if (linkedEl) linkedEl.textContent = only.join(", ");
+        if (linkedMeta) linkedMeta.textContent = "Toplam Bağlı İl Sayısı: " + only.length;
+      } else {
+        if (typeEl) typeEl.textContent = "İl";
+        if (descEl) descEl.innerHTML = 'Bu il <b>' + row.bim_merkezi + '</b> BİM merkezine bağlıdır.';
+        if (iconEl) iconEl.textContent = "🗂️";
+        if (linkedRow) linkedRow.style.display = "none";
+        if (linkedEl) linkedEl.innerHTML = "";
+        if (linkedMeta) linkedMeta.textContent = "";
+      }
+    }
+
+    function bimClear() {
+      var input = bimGet("bimSearchInput");
+      var placeholder = bimGet("bimPlaceholder");
+      var card = bimGet("bimResultCard");
+      if (input) input.value = "";
+      if (placeholder) placeholder.style.display = "block";
+      if (card) card.style.display = "none";
+      bimHideAutocomplete();
+      if (input) input.focus();
+    }
+
+    function initBimSekme() {
+      bimPrepare();
+      var input = bimGet("bimSearchInput");
+      var clearBtn = bimGet("bimClearBtn");
+      var container = null;
+      if (clearBtn) clearBtn.addEventListener("click", bimClear);
+      if (input) {
+        input.addEventListener("input", function(e) {
+          var q = e && e.target ? (e.target.value || "") : (input.value || "");
+          var items = bimFindSuggestions(q);
+          bimShowAutocomplete(items);
+        });
+        input.addEventListener("keydown", function(e) {
+          e = e || window.event;
+          var key = e.key || e.keyCode;
+          if (key === "Enter" || key === 13) {
+            if (e.preventDefault) e.preventDefault();
+            var q = input.value || "";
+            var nq = bimNormTR(q);
+            var exact = bimIndexByNorm[nq];
+            if (exact) { bimHideAutocomplete(); bimRenderResult(exact); return; }
+            var sugg = bimFindSuggestions(q);
+            if (sugg.length) { input.value = sugg[0].il; bimHideAutocomplete(); bimRenderResult(sugg[0]); return; }
+          }
+          if (key === "Escape" || key === 27) { bimHideAutocomplete(); }
+        });
+        document.addEventListener("click", function(ev) {
+          var list = bimGet("bimAutocompleteList");
+          if (!list) return;
+          container = list.parentElement;
+          var target = ev ? ev.target : null;
+          if (container && target && !container.contains(target)) { bimHideAutocomplete(); }
+        });
+      }
+    }
+    // ===== BİM MODÜLÜ SONU =====
+
+    function setupTabsBam() {
+      var btnA = bamGet("tabBtnAcm");
+      var btnB = bamGet("tabBtnBam");
+      var btnBim = bamGet("tabBtnBim");
+
+      var tabA = bamGet("tabAcmContent");
+      var tabB = bamGet("tabBamContent");
+      var tabBim = bamGet("tabBimContent");
+
+      if (!btnA || !btnB || !btnBim || !tabA || !tabB || !tabBim) return;
+
+      function setTabActive(btn, on) {
+        if (btn && btn.classList && btn.classList.toggle) btn.classList.toggle("active", !!on);
+        if (btn) btn.setAttribute("aria-selected", on ? "true" : "false");
+      }
+      function setTabShow(tab, on) {
+        if (tab && tab.classList && tab.classList.toggle) tab.classList.toggle("show", !!on);
+      }
+
+      function activate(which) {
+        var isA = (which === "A");
+        var isB = (which === "B");
+        var isBim = (which === "BIM");
+
+        setTabActive(btnA, isA);
+        setTabActive(btnB, isB);
+        setTabActive(btnBim, isBim);
+
+        setTabShow(tabA, isA);
+        setTabShow(tabB, isB);
+        setTabShow(tabBim, isBim);
+
+        if (isB) {
+          var inputB = bamGet("bamSearchInput");
+          if (inputB) inputB.focus();
+        } else if (isBim) {
+          var inputBim = bamGet("bimSearchInput");
+          if (inputBim) inputBim.focus();
+        } else if (isA) {
+          var inputA = bamGet("searchInput");
+          if (inputA) inputA.focus();
+        }
+      }
+
+      btnA.addEventListener("click", function() { activate("A"); });
+      btnB.addEventListener("click", function() { activate("B"); });
+      btnBim.addEventListener("click", function() { activate("BIM"); });
+    }
+
+    // Yönetim paneli fonksiyonları yayın sürümünden çıkarıldı.
+
+    function updateStats() {
+      var newStats = mahaller.reduce(function(acc, m) {
+        acc.total++;
+        acc[m.tur] = (acc[m.tur] || 0) + 1;
+        return acc;
+      }, { total: 0, ACM: 0, Mulhakat: 0, Bagli: 0 });
+
+      var statAcmEl = document.getElementById("statAcm");
+      var statMulhakatEl = document.getElementById("statMulhakat");
+      var statBagliEl = document.getElementById("statBagli");
+      var statTotalEl = document.getElementById("statTotal");
+
+      if (statAcmEl) statAcmEl.textContent = newStats.ACM;
+      if (statMulhakatEl) statMulhakatEl.textContent = newStats.Mulhakat;
+      if (statBagliEl) statBagliEl.textContent = newStats.Bagli;
+      if (statTotalEl) statTotalEl.textContent = newStats.total;
+    }
+    function initBamSekme() {
+      bamPrepare();
+
+      var input = bamGet("bamSearchInput");
+      var clearBtn = bamGet("bamClearBtn");
+      var container = null;
+
+      if (clearBtn) clearBtn.addEventListener("click", bamClear);
+
+      if (input) {
+        input.addEventListener("input", function(e) {
+          var q = e && e.target ? (e.target.value || "") : (input.value || "");
+          var items = bamFindSuggestions(q);
+          bamShowAutocomplete(items);
+        });
+
+        input.addEventListener("keydown", function(e) {
+          e = e || window.event;
+          var key = e.key || e.keyCode;
+
+          // Enter
+          if (key === "Enter" || key === 13) {
+            if (e.preventDefault) e.preventDefault();
+            var q = input.value || "";
+            var nq = bamNormTR(q);
+            var exact = bamIndexByNorm[nq];
+            if (exact) {
+              bamHideAutocomplete();
+              bamRenderResult(exact);
+              return;
+            }
+            var sugg = bamFindSuggestions(q);
+            if (sugg.length) {
+              input.value = sugg[0].il;
+              bamHideAutocomplete();
+              bamRenderResult(sugg[0]);
+              return;
+            }
+          }
+
+          // Escape
+          if (key === "Escape" || key === 27) {
+            bamHideAutocomplete();
+          }
+        });
+
+        document.addEventListener("click", function(ev) {
+          var list = bamGet("bamAutocompleteList");
+          if (!list) return;
+          container = list.parentElement;
+          var target = ev ? ev.target : null;
+          if (container && target && !container.contains(target)) {
+            bamHideAutocomplete();
+          }
+        });
+      }
+
+      if (typeof initBimSekme === "function") initBimSekme();
+      if (typeof initAscmSekme === "function") initAscmSekme();
+
+      setupTabsBam();
+    }
+// iOS/Safari için güvenli başlatma
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initBamSekme);
+    } else {
+      initBamSekme();
+    }
+
+  </script>
+</body></html>
